@@ -22,7 +22,7 @@ public static class MsgpackTestDataGenerator
 
     /// <summary>
     /// 型をひととおり含む MessagePack の値の並び（REQ-188）。1 つ目はマップ（int / str / bin / float / nil / bool / 入れ子 / timestamp 32・64・96 / ext / array 16 / map 16）、
-    /// 2 つ目は整数 42、3 つ目は fixext 4。Python の msgpack 1.1 の unpackb と同じ値になることを確かめた。
+    /// 2 つ目は整数 42、3 つ目は fixext 4。Python の msgpack 1.1 の unpackb と同じ値になることを確認した。
     /// </summary>
     public static byte[] CreateMsgpackDocument()
     {

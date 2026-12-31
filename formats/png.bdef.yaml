@@ -1,7 +1,7 @@
 # PNG 画像（.png / .apng）
 # 仕様: Portable Network Graphics (PNG) Specification (Third Edition)（W3C 勧告、2025） https://www.w3.org/TR/png-3/
 # 構造: 8 バイトのシグネチャ + チャンクの並び（長さ・種類・データ・CRC32）。CRC32 は種類とデータを対象に検証する。
-#   tRNS / bKGD / sBIT の中身は IHDR のカラータイプで形式が変わるので、先に読んだ IHDR の color_type で読み分ける。
+#   tRNS / bKGD / sBIT の内容は IHDR のカラータイプで形式が変わるので、先に読んだ IHDR の color_type で読み分ける。
 #   APNG（アニメーション PNG。第 3 版で正式化）の acTL / fcTL / fdAT を読む。
 # 対応していないもの: 画像データ（IDAT / fdAT）の展開、iTXt の圧縮テキストの展開、eXIf の中の Exif（TIFF 構造）の解析、
 #   拡張チャンク（oFFs / pCAL / sCAL / sTER / gIFg / gIFx / dSIG。第 3 版の本文ではなく PNG Extensions の登録チャンク）
@@ -287,7 +287,7 @@ structs:
     - name: alpha
       type: uint8
       repeat: eof
-      description: "パレットの色番号 0 から順のアルファ値（0 = 透明、255 = 不透明。足りない分は 255）"
+      description: "パレットの色番号 0 から順のアルファ値（0 = 透明、255 = 不透明。不足分は 255）"
 
   chrm_chunk:
     - name: white_point_x
@@ -618,7 +618,7 @@ structs:
     - name: exif_data
       type: bytes
       size: remaining
-      description: "Exif データの残り（TIFF ヘッダの 42 以降。中身は解析しない）"
+      description: "Exif データの残り（TIFF ヘッダの 42 以降。内容は解析しない）"
 
   time_chunk:
     - name: year

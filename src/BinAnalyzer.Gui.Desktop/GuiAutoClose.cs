@@ -9,7 +9,7 @@ namespace BinAnalyzer.Gui.Desktop;
 /// <item>正の整数 — ミリ秒</item>
 /// <item>未設定 / 空 / <c>0</c> / <c>false</c> — 自動終了しない</item>
 /// </list>
-/// CI の GUI 起動スモークで「窓が開いて閉じられ、終了コード 0 で戻る」ことを確認するために使う。
+/// CI の GUI 起動スモークで「ウィンドウが開いて閉じられ、終了コード 0 で戻る」ことを確認するために使う。
 /// </summary>
 public static class GuiAutoClose
 {

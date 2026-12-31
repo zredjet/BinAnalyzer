@@ -151,7 +151,7 @@ public class WavParsingTests
         var note = Chunk(decoded, 2);
         ((DecodedString)Child(note, "chunk_id")).Value.Should().Be("note");
         ((DecodedInteger)Child(note, "chunk_size")).Value.Should().Be(3);
-        note.Size.Should().Be(12); // ヘッダ 8 + 中身 3 + 詰め物 1
+        note.Size.Should().Be(12); // ヘッダ 8 + 内容 3 + パディング 1
         ((DecodedString)Child(Chunk(decoded, 3), "chunk_id")).Value.Should().Be("data");
     }
 

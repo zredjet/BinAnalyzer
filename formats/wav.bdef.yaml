@@ -1,11 +1,11 @@
 # WAV 音声（.wav。RF64 / BW64 の 4 GiB 超の WAV、BWF を含む）
 # 仕様: Microsoft / IBM "Multimedia Programming Interface and Data Specifications 1.0"（1991）の WAVE、
 #   EBU Tech 3285 v2（2011。BWF の bext）、EBU Tech 3306 v1.1（2009。RF64）と ITU-R BS.2088-1（2019。BW64）の ds64
-# 構造: 'RIFF'（または 'RF64' / 'BW64'）+ 全体の大きさ + 'WAVE' → チャンク（ID 4 バイト + 大きさ 4 バイト + 中身 + 奇数なら詰め物 1 バイト）の並び。
-#   チャンクは ID で switch する。fmt と LIST 'INFO' の中身は formats/common/riff.bdef.yaml を使う。
+# 構造: 'RIFF'（または 'RF64' / 'BW64'）+ 全体の大きさ + 'WAVE' → チャンク（ID 4 バイト + 大きさ 4 バイト + 内容 + 奇数ならパディング 1 バイト）の並び。
+#   チャンクは ID で switch する。fmt と LIST 'INFO' の内容は formats/common/riff.bdef.yaml を使う。
 #   RF64 / BW64 では大きさが 0xFFFFFFFF のチャンク（data）の本当の大きさは ds64 チャンクにあるので、ds64 の値（値の昇格で届く）を使う。
-# 対応していないもの: 音声データの中身（サンプルの値）、ds64 の表にある data 以外のチャンクの 64 ビットの大きさ、
-#   iXML・axml・chna（ADM）などの XML・メタデータの分解（iXML は文字列、ほかはバイト列）、ID3 チャンクの中身、
+# 対応していないもの: 音声データの内容（サンプルの値）、ds64 の表にある data 以外のチャンクの 64 ビットの大きさ、
+#   iXML・axml・chna（ADM）などの XML・メタデータの分解（iXML は文字列、ほかはバイト列）、ID3 チャンクの内容、
 #   'plst'・'labl' などの cue に付随するチャンク、'wavl'（WAVE リスト）の複数データ
 name: WAV
 endianness: little
@@ -70,11 +70,11 @@ structs:
       description: "チャンクの ID（'fmt '・'data'・'LIST'・'fact'・'bext'・'ds64' など）"
     - name: chunk_size
       type: uint32
-      description: "中身のバイト数（詰め物を含まない。RF64 / BW64 の data では 0xFFFFFFFF）"
+      description: "内容のバイト数（パディングを含まない。RF64 / BW64 の data では 0xFFFFFFFF）"
     - name: body_size
       type: virtual
       value: "{chunk_size != 0xFFFFFFFF ? chunk_size : (chunk_id == 'data' ? ds64_data_size : chunk_size)}"
-      description: "中身の本当のバイト数（0xFFFFFFFF の data は ds64 の data_size）"
+      description: "内容の本当のバイト数（0xFFFFFFFF の data は ds64 の data_size）"
     - name: data
       type: switch
       size: "{body_size}"
@@ -90,13 +90,13 @@ structs:
         "'smpl'": smpl_chunk
         "'iXML'": text_chunk
       default: raw_data
-      description: "チャンクの中身（ID で振り分ける。fmt は WAVEFORMATEX / WAVEFORMATEXTENSIBLE）"
+      description: "チャンクの内容（ID で振り分ける。fmt は WAVEFORMATEX / WAVEFORMATEXTENSIBLE）"
     - name: padding
       type: bytes
       size: "1"
       if: "{body_size % 2 != 0 ? remaining > 0 : 0}"
       padding: true
-      description: "次のチャンクを 2 バイト境界にそろえる詰め物（中身が奇数バイトのとき。ファイルの末尾で省かれていることがある）"
+      description: "次のチャンクを 2 バイト境界にそろえるパディング（内容が奇数バイトのとき。ファイルの末尾で省かれていることがある）"
 
   data_chunk:
     - name: data
@@ -121,7 +121,7 @@ structs:
       cases:
         "'INFO'": info_chunk_data
       default: raw_data
-      description: "リストの中身（INFO は項目に分ける）"
+      description: "リストの内容（INFO は項目に分ける）"
 
   ds64_chunk:
     - name: riff_size
@@ -129,7 +129,7 @@ structs:
       description: "'WAVE' 以降のバイト数（RIFF の file_size の 64 ビット版）"
     - name: ds64_data_size
       type: uint64
-      description: "data チャンクの中身のバイト数（data の chunk_size が 0xFFFFFFFF のときに使う）"
+      description: "data チャンクの内容のバイト数（data の chunk_size が 0xFFFFFFFF のときに使う）"
     - name: sample_count
       type: uint64
       description: "チャンネルあたりのサンプル数（fact の 64 ビット版）"
@@ -154,7 +154,7 @@ structs:
       description: "チャンクの ID"
     - name: chunk_size_64
       type: uint64
-      description: "チャンクの中身のバイト数"
+      description: "チャンクの内容のバイト数"
 
   bext_chunk:
     - name: description
@@ -185,14 +185,14 @@ structs:
       description: "録音の開始位置の上位 32 ビット"
     - name: version
       type: uint16
-      description: "bext の版（0〜2。版 1 で UMID、版 2 でラウドネスの値が有効）"
+      description: "bext のバージョン（0〜2。バージョン 1 で UMID、バージョン 2 でラウドネスの値が有効）"
     - name: umid
       type: bytes
       size: "64"
-      description: "SMPTE UMID（SMPTE 330M。版 1 以降）"
+      description: "SMPTE UMID（SMPTE 330M。バージョン 1 以降）"
     - name: loudness_value
       type: int16
-      description: "統合ラウドネス（LUFS × 100。版 2 以降）"
+      description: "統合ラウドネス（LUFS × 100。バージョン 2 以降）"
     - name: loudness_range
       type: int16
       description: "ラウドネスレンジ（LU × 100）"

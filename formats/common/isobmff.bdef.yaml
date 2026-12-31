@@ -24,7 +24,7 @@ structs:
       description: "主なブランド（ファイルが準拠する仕様。'isom'・'mp42'・'M4A '・'heic' など）"
     - name: minor_version
       type: uint32
-      description: "主なブランドの版"
+      description: "主なブランドのバージョン"
     - name: compatible_brands
       type: struct
       struct: brand
@@ -40,7 +40,7 @@ structs:
   hdlr_box:
     - name: version
       type: uint8
-      description: "box の版（0）"
+      description: "box のバージョン（0）"
     - name: flags
       type: bytes
       size: "3"
@@ -66,7 +66,7 @@ structs:
   dref_box:
     - name: version
       type: uint8
-      description: "box の版（0）"
+      description: "box のバージョン（0）"
     - name: flags
       type: bytes
       size: "3"

@@ -92,7 +92,7 @@ enums:
       description: "開始位置"
     - value: 0x19
       label: kDummy
-      description: "位置合わせの詰め物"
+      description: "位置合わせのパディング"
 
   sevenz_method:
     - value: 0x00
@@ -154,7 +154,7 @@ enums:
       description: "SPARC の分岐命令変換フィルタ（古い ID）"
     - value: 0x030401
       label: PPMD
-      description: "PPMd（版 H）"
+      description: "PPMd（バージョン H）"
     - value: 0x040108
       label: Deflate
       description: "Deflate"

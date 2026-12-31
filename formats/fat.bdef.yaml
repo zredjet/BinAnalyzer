@@ -4,7 +4,7 @@
 # 構造: 予約領域（ブートセクタ = BPB + 拡張 BPB、FAT32 は FSInfo とバックアップ）→ FAT（クラスタの連鎖の表）× 個数 → [ルートディレクトリの固定の領域（FAT12 / 16）]
 #   → データ領域（クラスタの並び）。ディレクトリは 32 バイトのエントリの並びで、長いファイル名はエントリの前に逆順に並ぶ LFN エントリに UTF-16 で入る。
 #   FAT の種類は仕様どおりクラスタ数で決め（4085 未満 = FAT12、65525 未満 = FAT16、それ以上 = FAT32。BPB_FATSz16 が 0 なら FAT32）、ディレクトリは FAT の連鎖をたどって読む
-# 対応していないもの: パーティション表（MBR・GPT）で始まるディスクのイメージ（ボリュームの先頭から始まること）、exFAT、ファイルの中身の 2 つ目以降のクラスタ
+# 対応していないもの: パーティション表（MBR・GPT）で始まるディスクのイメージ（ボリュームの先頭から始まること）、exFAT、ファイルの内容の 2 つ目以降のクラスタ
 #   （最初のクラスタの先頭 64 バイトまでを表示）、FAT の表の全エントリ（先頭 512 個まで）、2 つ目以降の FAT とバックアップのブートセクタの比較、
 #   LFN のチェックサムの検証、削除されたエントリの長いファイル名の復元、ループした FAT の連鎖（入れ子の深さの上限でエラーになる）、
 #   1024 個を超えるディレクトリのクラスタ（それ以降のサブディレクトリと連鎖はたどらない）、入れ子の深さの上限（64）を超える深いディレクトリ・長い連鎖
@@ -225,7 +225,7 @@ structs:
     - name: boot_signature_word
       type: uint16
       validate: "{boot_signature_word == 0xAA55}"
-      description: "ブートセクタの印（0xAA55）"
+      description: "ブートセクタのマーカー（0xAA55）"
 
   fat32_extended_bpb:
     - name: fat_size_32
@@ -244,7 +244,7 @@ structs:
           description: "使う FAT の番号（複製しないとき）"
     - name: fs_version
       type: uint16
-      description: "FAT32 の版（0.0）"
+      description: "FAT32 のバージョン（0.0）"
     - name: root_cluster
       type: uint32
       description: "ルートディレクトリの最初のクラスタ（通常 2）"
@@ -285,13 +285,13 @@ structs:
     - name: boot_signature_word
       type: uint16
       validate: "{boot_signature_word == 0xAA55}"
-      description: "ブートセクタの印（0xAA55）"
+      description: "ブートセクタのマーカー（0xAA55）"
 
   fsinfo_sector:
     - name: lead_signature
       type: uint32
       validate: "{lead_signature == 0x41615252}"
-      description: "先頭の印（'RRaA'）"
+      description: "先頭のマーカー（'RRaA'）"
     - name: reserved1
       type: bytes
       size: "480"
@@ -299,7 +299,7 @@ structs:
     - name: struct_signature
       type: uint32
       validate: "{struct_signature == 0x61417272}"
-      description: "構造の印（'rrAa'）"
+      description: "構造のマーカー（'rrAa'）"
     - name: free_count
       type: uint32
       description: "空きクラスタの数の目安（0xFFFFFFFF は不明）"
@@ -313,7 +313,7 @@ structs:
     - name: trail_signature
       type: uint32
       validate: "{trail_signature == 0xAA550000}"
-      description: "終わりの印"
+      description: "終わりのマーカー"
 
   fat_table:
     - name: fat12_pairs
@@ -624,14 +624,14 @@ structs:
       type: struct
       struct: dir_chain
       if: "{is_subdirectory == 1}"
-      description: "サブディレクトリの中身（最初のクラスタから FAT の連鎖をたどる）"
+      description: "サブディレクトリの内容（最初のクラスタから FAT の連鎖をたどる）"
     - name: content_preview
       type: bytes
       seek: "{data_offset + (first_cluster - 2) * cluster_size}"
       seek_restore: true
       size: "{file_size < 64 ? file_size : 64}"
       if: "{(attributes & 0x18) == 0 and first_byte != 0xE5 and first_byte != 0 and first_cluster >= 2 and file_size > 0}"
-      description: "ファイルの中身の先頭（最初のクラスタの 64 バイトまで）"
+      description: "ファイルの内容の先頭（最初のクラスタの 64 バイトまで）"
 
   lfn_entry:
     - name: sequence

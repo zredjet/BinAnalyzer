@@ -26,7 +26,7 @@ fmtチャンクについては、PCM以外のフォーマットではcbSize(uint
 
 - [ ] dataチャンク追加
   - switchのcasesに `"'data'"` を追加
-  - 中身はraw bytes（`size: remaining`）として表示
+  - 内容はraw bytes（`size: remaining`）として表示
 - [ ] factチャンク追加
   - switchのcasesに `"'fact'"` を追加
   - num_samples: uint32（サンプル数）

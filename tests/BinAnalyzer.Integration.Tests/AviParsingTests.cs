@@ -139,7 +139,7 @@ public class AviParsingTests
 
         var chunks = (DecodedArray)Child(decoded, "chunks");
         chunks.Elements.Should().HaveCount(4); // hdrl, movi, idx1, RIFF 'AVIX'
-        // 3 バイトの 00dc の後ろの詰め物を読み飛ばして ix00 が続く
+        // 3 バイトの 00dc の後ろのパディングを読み飛ばして ix00 が続く
         FindChunk(decoded, "00dc").Size.Should().Be(12);
         var avix = chunks.Elements[3];
         ((DecodedString)Child(avix, "chunk_id")).Value.Should().Be("RIFF");

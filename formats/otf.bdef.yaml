@@ -3,7 +3,7 @@
 #   （TTC・可変フォント・CFF）で照合した
 # 構造: オフセット表（sfntVersion + 表の数）→ 表のレコード（タグ・チェックサム・位置・長さ）の並び。表はそれぞれの位置にあり、タグで分解する。
 #   TTC（'ttcf'）は先頭の見出しに各フォントのオフセット表の位置が並ぶ
-# 対応していないもの: head の表のチェックサムとファイル全体の checksumAdjustment の検証（head の checksumAdjustment を 0 として計算する）、WOFF / WOFF2、glyf・loca・hmtx・kern・CFF の中身・COLR / CPAL・sbix などの
+# 対応していないもの: head の表のチェックサムとファイル全体の checksumAdjustment の検証（head の checksumAdjustment を 0 として計算する）、WOFF / WOFF2、glyf・loca・hmtx・kern・CFF の内容・COLR / CPAL・sbix などの
 #   分解（バイト列）、GSUB / GPOS のルックアップ、cmap の形式 2・8・10、16.16 の固定小数点数の小数での表示（整数のまま表示）、Mac の文字コード（MacRoman を Latin-1 として表示）
 name: OTF
 endianness: big
@@ -42,7 +42,7 @@ enums:
       description: "フルネーム"
     - value: 5
       label: VersionString
-      description: "版の文字列"
+      description: "バージョンの文字列"
     - value: 6
       label: PostScriptName
       description: "PostScript の名前"
@@ -200,7 +200,7 @@ structs:
     - name: sfVersion
       type: uint32
       enum: sf_version
-      description: "sfnt の版（0x00010000 = TrueType、'OTTO' = CFF）"
+      description: "sfnt のバージョン（0x00010000 = TrueType、'OTTO' = CFF）"
     - name: numTables
       type: uint16
       description: "表の数"
@@ -250,7 +250,7 @@ structs:
       description: "表の位置（ファイルの先頭から）"
     - name: length
       type: uint32
-      description: "表のバイト数（4 バイト境界への詰め物を含まない）"
+      description: "表のバイト数（4 バイト境界へのパディングを含まない）"
     - name: table_offset
       type: virtual
       value: "{offset}"
@@ -278,7 +278,7 @@ structs:
         "'CFF2'": cff_header
         "'DSIG'": dsig_table
       default: raw_data
-      description: "表の中身（タグで分解する）"
+      description: "表の内容（タグで分解する）"
 
   head_table:
     - name: majorVersion
@@ -456,7 +456,7 @@ structs:
   maxp_table:
     - name: version
       type: uint32
-      description: "版（0x00005000 = CFF 用の 0.5、0x00010000 = TrueType 用の 1.0）"
+      description: "バージョン（0x00005000 = CFF 用の 0.5、0x00010000 = TrueType 用の 1.0）"
     - name: numGlyphs
       type: uint16
       description: "グリフの数"
@@ -592,7 +592,7 @@ structs:
   cmap_table:
     - name: version
       type: uint16
-      description: "版（0）"
+      description: "バージョン（0）"
     - name: numTables
       type: uint16
       description: "符号化のレコードの数"
@@ -635,7 +635,7 @@ structs:
         "13": cmap_format12
         "14": cmap_format14
       default: raw_empty
-      description: "サブ表の中身"
+      description: "サブ表の内容"
 
   cmap_format0:
     - name: length
@@ -776,7 +776,7 @@ structs:
   os2_table:
     - name: version
       type: uint16
-      description: "版（0〜5）"
+      description: "バージョン（0〜5）"
     - name: xAvgCharWidth
       type: int16
       description: "平均の文字幅"
@@ -923,7 +923,7 @@ structs:
     - name: ulCodePageRange1
       type: uint32
       if: "{version >= 1 and remaining >= 4}"
-      description: "対応するコードページ（ビット 0〜31。版 1 以降）"
+      description: "対応するコードページ（ビット 0〜31。バージョン 1 以降）"
     - name: ulCodePageRange2
       type: uint32
       if: "{version >= 1 and remaining >= 4}"
@@ -931,7 +931,7 @@ structs:
     - name: sxHeight
       type: int16
       if: "{version >= 2 and remaining >= 2}"
-      description: "x ハイト（版 2 以降）"
+      description: "x ハイト（バージョン 2 以降）"
     - name: sCapHeight
       type: int16
       if: "{version >= 2 and remaining >= 2}"
@@ -951,7 +951,7 @@ structs:
     - name: usLowerOpticalPointSize
       type: uint16
       if: "{version >= 5 and remaining >= 2}"
-      description: "想定する最小の大きさ（1/20 ポイント。版 5）"
+      description: "想定する最小の大きさ（1/20 ポイント。バージョン 5）"
     - name: usUpperOpticalPointSize
       type: uint16
       if: "{version >= 5 and remaining >= 2}"
@@ -960,12 +960,12 @@ structs:
       type: bytes
       size: remaining
       if: "{remaining > 0}"
-      description: "版の想定より後ろのバイト列"
+      description: "バージョンの想定より後ろのバイト列"
 
   post_table:
     - name: version
       type: uint32
-      description: "版（0x00010000 = 1.0、0x00020000 = 2.0（グリフ名あり）、0x00025000 = 2.5、0x00030000 = 3.0（グリフ名なし））"
+      description: "バージョン（0x00010000 = 1.0、0x00020000 = 2.0（グリフ名あり）、0x00025000 = 2.5、0x00030000 = 3.0（グリフ名なし））"
     - name: italicAngle
       type: int32
       description: "斜体の角度（16.16 の固定小数点数。反時計回りの度数）"
@@ -993,7 +993,7 @@ structs:
     - name: numGlyphs
       type: uint16
       if: "{version == 0x00020000}"
-      description: "グリフの数（版 2.0）"
+      description: "グリフの数（バージョン 2.0）"
     - name: glyphNameIndex
       type: uint16
       repeat_count: "{numGlyphs}"
@@ -1009,7 +1009,7 @@ structs:
       type: bytes
       size: remaining
       if: "{version != 0x00020000 and remaining > 0}"
-      description: "版ごとの残り"
+      description: "バージョンごとの残り"
 
   pascal_string:
     - name: length
@@ -1116,7 +1116,7 @@ structs:
     - name: featureVariationsOffset
       type: uint32
       if: "{minorVersion >= 1}"
-      description: "機能のバリエーションの位置（版 1.1）"
+      description: "機能のバリエーションの位置（バージョン 1.1）"
     - name: script_list
       type: struct
       struct: tag_list
@@ -1155,7 +1155,7 @@ structs:
       description: "タグ"
     - name: offset
       type: uint16
-      description: "中身の位置（一覧の先頭から）"
+      description: "内容の位置（一覧の先頭から）"
 
   cff_header:
     - name: major
@@ -1183,7 +1183,7 @@ structs:
   dsig_table:
     - name: version
       type: uint32
-      description: "版（1）"
+      description: "バージョン（1）"
     - name: numSignatures
       type: uint16
       description: "署名の数（0 は署名の無い空の表）"
@@ -1199,6 +1199,6 @@ structs:
     - name: data
       type: bytes
       size: remaining
-      description: "分解しない表の中身"
+      description: "分解しない表の内容"
 
   raw_empty: []

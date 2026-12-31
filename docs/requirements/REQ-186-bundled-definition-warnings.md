@@ -38,7 +38,7 @@ REQ-185（GUI での定義の診断の表示）の設計中に、同梱の 38 �
 - [x] `FormatValidator` VAL107 — bitfield のエントリの `enum:` も使用として数える
 - [x] `FormatValidator` VAL109 — インポート先のファイルで定義された struct は対象外にする（本ファイルで定義した struct だけを検査する）
 - [x] `FormatValidator` VAL103 — `virtual` への enum を許す
-- [x] 同梱定義 — mp3 の 5 つの enum を対応する `virtual` に付ける。tiff に圧縮方式（タグ 259）の `virtual` を足して `tiff_compression` を付ける。java-class の 4 つの struct と midi の `raw_data` を削除する（java-class の属性本体のレイアウトは `info` の説明に残っている）。fat の switch に default を足す
+- [x] 同梱定義 — mp3 の 5 つの enum を対応する `virtual` に付ける。tiff に圧縮方式（タグ 259）の `virtual` を追加して `tiff_compression` を付ける。java-class の 4 つの struct と midi の `raw_data` を削除する（java-class の属性本体のレイアウトは `info` の説明に残っている）。fat の switch に default を追加する
 - [x] 同梱の全定義で警告 0 件をテストで固定する
 
 ### 変更しないもの（スコープ外）
@@ -92,16 +92,16 @@ REQ-185（GUI での定義の診断の表示）の設計中に、同梱の 38 �
 - **VAL107 は bitfield エントリの `EnumRef` も使用として数える。**
 - **VAL109 は本ファイルで定義した struct だけを検査する。** ルート struct の `SourceFile` と同じ（どちらも null を含む）struct だけを対象にし、インポート先の struct は「ライブラリの使わない部品」として警告しない
 - **同梱定義の手入れ。** 削除は、同じ情報が他に残っているもの（java-class は `info` の説明）と、代わりが使われているもの（midi）に限る。fat の default は `fat16_extended_bpb`（`fat_type_hint` は 0 / 1 しか取らないので到達しない）
-- **警告 0 件をテストで固定する。** 同梱の全定義を読み込んで検証し、警告もエラーも無いことを確かめる（REQ-184 の VAL123 の検査を含む）
+- **警告 0 件をテストで固定する。** 同梱の全定義を読み込んで検証し、警告もエラーも無いことを確認する（REQ-184 の VAL123 の検査を含む）
 
 ### 代替案
 
 - **定義から `virtual` の enum を外す（zip / protobuf）。** 警告は消えるが、OS 名・ワイヤ型名を出したいという定義の意図と、mp3 / tiff で用意されていた enum が活かせない。不採用
-- **警告を抑える記法（`# noqa` のようなもの）を DSL に足す。** 今回の警告は誤検知か直せるものなので要らない。不採用
+- **警告を抑える記法（`# noqa` のようなもの）を DSL に追加する。** 今回の警告は誤検知か直せるものなので要らない。不採用
 
 ### 懸念事項
 
-- ゴールデンファイルは実ファイル（`testdata/real`、git 管理外）から作られる。表示が変わる定義の分だけ `UPDATE_GOLDEN=1` で作り直し、差分がラベルの追加だけであることを確認する
+- ゴールデンファイルは実ファイル（`testdata/real`、git 管理外）から作られる。表示が変わる定義のものだけ `UPDATE_GOLDEN=1` で作り直し、差分がラベルの追加だけであることを確認する
 
 ---
 
@@ -109,9 +109,9 @@ REQ-185（GUI での定義の診断の表示）の設計中に、同梱の 38 �
 
 ### 実装中の設計変更
 
-- **tiff のインライン SHORT 値のビッグエンディアン対応（既存の誤りの修正）。** 圧縮方式の `virtual` を足す際、既存の `inline_short_value`（`value_offset & 0xFFFF`）がビッグエンディアンの TIFF で常に 0 になることが分かった。4 バイトの値欄に収まる SHORT は先頭に詰めて置かれる（TIFF 6.0）ので、BE では 32 ビット値の上位 16 ビットにある。`{byte_order == 'MM' ? value_offset >> 16 : value_offset & 0xFFFF}` に直し、新しい `compression` も同じ式にした。テスト用の `TiffTestDataGenerator.CreateBigEndianTiff` は値を 32 ビット値として書いていた（`00 00 00 40`、仕様違反）ので仕様どおり（`00 40 00 00`）に直した。dsl-reference.md の例も同じ式に更新
+- **tiff のインライン SHORT 値のビッグエンディアン対応（既存の誤りの修正）。** 圧縮方式の `virtual` を追加する際、既存の `inline_short_value`（`value_offset & 0xFFFF`）がビッグエンディアンの TIFF で常に 0 になることが分かった。4 バイトの値欄に収まる SHORT は先頭に詰めて置かれる（TIFF 6.0）ので、BE では 32 ビット値の上位 16 ビットにある。`{byte_order == 'MM' ? value_offset >> 16 : value_offset & 0xFFFF}` に直し、新しい `compression` も同じ式にした。テスト用の `TiffTestDataGenerator.CreateBigEndianTiff` は値を 32 ビット値として書いていた（`00 00 00 40`、仕様違反）ので仕様どおり（`00 40 00 00`）に直した。dsl-reference.md の例も同じ式に更新
 - **csv は変更しない。** csv は整数フィールドでも enum ラベルを出さない（値のみ）ので、virtual もそろえて値のみのままにした（受入条件 4 を修正）
-- **TUI の詳細行はテストを足していない。** `Tui/NodeDetailFormatter` は Presentation の同名クラスと同じ変更で、Tui.Tests に該当のテストクラスが無い
+- **TUI の詳細行はテストを追加していない。** `Tui/NodeDetailFormatter` は Presentation の同名クラスと同じ変更で、Tui.Tests に該当のテストクラスが無い
 
 ### 結果
 

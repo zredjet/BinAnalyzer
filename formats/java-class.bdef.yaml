@@ -3,8 +3,8 @@
 # 構造: マジック → 版 → コンスタントプール → アクセスフラグ・this / super・インタフェース → フィールド → メソッド → 属性。
 #   コンスタントプールは Long / Double が 2 スロットを使うため、その次のスロットを空の要素（unusable）として並べ、
 #   配列の添字 = コンスタントプールの番号 − 1 にそろえる。これでクラス名・メンバー名・属性名を constant_pool[番号 − 1] から引ける。
-#   属性は名前（Code・ConstantValue・Exceptions・SourceFile・LineNumberTable など）で switch して中身を読む。
-# 対応していないもの: バイトコードの逆アセンブル（Code の code はバイト列）、StackMapTable・アノテーション・Module・Record の中身
+#   属性は名前（Code・ConstantValue・Exceptions・SourceFile・LineNumberTable など）で switch して内容を読む。
+# 対応していないもの: バイトコードの逆アセンブル（Code の code はバイト列）、StackMapTable・アノテーション・Module・Record の内容
 #   （バイト列として表示）、修正 UTF-8 の NUL（C0 80）と補助文字（サロゲートペア）の正しい表示（UTF-8 として表示）、
 #   コンスタントプールの番号が範囲外の壊れたファイルでの名前の解決
 name: JavaClass
@@ -367,7 +367,7 @@ structs:
     - name: major_version
       type: uint16
       enum: java_version
-      description: "メジャーバージョン（Java SE の版 + 44）"
+      description: "メジャーバージョン（Java SE のバージョン + 44）"
     - name: constant_pool_count
       type: uint16
       description: "コンスタントプールのスロット数 + 1（番号は 1〜constant_pool_count − 1）"
@@ -470,7 +470,7 @@ structs:
         "19": cp_module
         "20": cp_module
       default: raw_data
-      description: "定数の中身（tag で振り分ける）"
+      description: "定数の内容（tag で振り分ける）"
     - name: next_is_unusable
       type: virtual
       value: "{unusable == 1 ? 0 : (tag == 5 or tag == 6 ? 1 : 0)}"
@@ -632,10 +632,10 @@ structs:
     - name: attribute_name
       type: virtual
       value: "{constant_pool[attribute_name_index - 1].info.value}"
-      description: "属性名（中身の構造を決める）"
+      description: "属性名（内容の構造を決める）"
     - name: attribute_length
       type: uint32
-      description: "属性の中身のバイト数（この 6 バイトを除く）"
+      description: "属性の内容のバイト数（この 6 バイトを除く）"
     - name: info
       type: switch
       switch_on: "{attribute_name}"
@@ -660,7 +660,7 @@ structs:
         "'ModulePackages'": class_list_attribute
         "'SourceDebugExtension'": source_debug_extension_attribute
       default: raw_data
-      description: "属性の中身（名前で振り分ける。Deprecated・Synthetic は中身が無い）"
+      description: "属性の内容（名前で振り分ける。Deprecated・Synthetic は内容が無い）"
 
   code_attribute:
     - name: max_stack
@@ -871,4 +871,4 @@ structs:
     - name: data
       type: bytes
       size: remaining
-      description: "分解しない属性の中身（StackMapTable・アノテーション・Module・Record など）"
+      description: "分解しない属性の内容（StackMapTable・アノテーション・Module・Record など）"

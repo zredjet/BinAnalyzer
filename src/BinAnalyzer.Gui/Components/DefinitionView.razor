@@ -49,7 +49,7 @@
     private int? _diagLine;
     /// <summary>表示中のファイルの識別子（本ファイルならルート struct の SourceFile。文字列から読んだ定義では null）。</summary>
     private string? _shownSource;
-    /// <summary>表示中のファイルで診断がある行（0 始まり） → 印。</summary>
+    /// <summary>表示中のファイルで診断がある行（0 始まり） → マーク。</summary>
     private Dictionary<int, LineMarker> _markers = [];
 
     private sealed record LineMarker(bool IsError, string Title);
@@ -98,7 +98,7 @@
         _markers = BuildMarkers(source);
     }
 
-    /// <summary>表示中のファイル（<paramref name="source"/>）にある診断の行と印。SourceFile が null の診断は本ファイルとみなす。</summary>
+    /// <summary>表示中のファイル（<paramref name="source"/>）にある診断の行とマーク。SourceFile が null の診断は本ファイルとみなす。</summary>
     private Dictionary<int, LineMarker> BuildMarkers(string? source)
     {
         var mainFile = MainSourceFile;

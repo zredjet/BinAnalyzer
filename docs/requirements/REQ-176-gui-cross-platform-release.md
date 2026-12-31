@@ -64,7 +64,7 @@ GUI モード（REQ-168）は macOS でのみ手動確認した。Windows（WebV
 
 - **Mac 環境で実装し、実機確認は GitHub Actions のランナーに任せる。** Photino.Native 4.0.22 は win-x64 / linux-x64 / osx-x64 / osx-arm64 のネイティブを NuGet に同梱しているので、どの OS からでも全 RID を publish できる。Windows / Linux 固有の挙動は CI のスモークで見る。
 - **ランタイム検出は Photino より前に、OS 差分を `IRuntimeProbe` に隔離して行う。** Photino.Native は依存ライブラリが無いと dlopen / LoadLibrary で分かりにくい例外を投げる。判定ロジックは純関数にして、どの OS 上でも全経路（Windows 有／無、Linux 有／欠落／ディスプレイ無）をテストする。
-- **自動終了は「窓が生成された後」にタイマーを起動し、`Invoke` 越しに `Close` を呼ぶ。** `Close` は UI スレッド限定。`Task.Delay` から直接呼ぶと落ちる。
+- **自動終了は「ウィンドウが生成された後」にタイマーを起動し、`Invoke` 越しに `Close` を呼ぶ。** `Close` は UI スレッド限定。`Task.Delay` から直接呼ぶと落ちる。
 - **release は各 RID をネイティブ OS のランナーで publish する。** ubuntu から osx をクロス publish すると apphost の署名が付かず、Apple Silicon で起動を拒否されることがある。macOS ランナーなら SDK が ad-hoc 署名する。GUI を含むので publish 直後に同じランナーで起動スモークも行い、受入条件 3 を成果物そのもので満たす。`dry_run` 入力で Release 作成だけを省略できる。
 
 ### インタフェース変更
@@ -75,7 +75,7 @@ GUI モード（REQ-168）は macOS でのみ手動確認した。Windows（WebV
 
 ### 代替案
 
-- WebView2 検出に `WebView2Loader.dll` の `GetAvailableCoreWebView2BrowserVersionString` を P/Invoke する案。固定バージョン配布も拾えるが、単一ファイル展開ディレクトリからのロード経路が増えるため、Microsoft が文書化しているレジストリ検出（Evergreen クライアント ID の `pv`）を採った。
+- WebView2 検出に `WebView2Loader.dll` の `GetAvailableCoreWebView2BrowserVersionString` を P/Invoke する案。固定バージョン配布も利用できるが、単一ファイル展開ディレクトリからのロード経路が増えるため、Microsoft が文書化しているレジストリ検出（Evergreen クライアント ID の `pv`）を採った。
 - ci.yml のスモークを main への push のみに限定する案。公開リポジトリで Actions は無料なので、PR でも回して Windows / Linux 固有の退行を早く見つける方を優先した。`build-and-test` 成功後に走らせて、テスト失敗時に 3 OS 分のランナーを無駄にしないようにしている。
 
 ### 懸念事項
@@ -99,7 +99,7 @@ GUI モード（REQ-168）は macOS でのみ手動確認した。Windows（WebV
 | Release / build（4 RID） | 各成果物で `-o tree` と `-o gui` 自動終了 | 3 |
 
 手動スモーク（2026-09-18, macOS 15 / .NET 10.0.302、self-contained osx-arm64 publish）:
-- `BINANALYZER_GUI_AUTOCLOSE=3000 ./BinAnalyzer.Cli test.png -f png.bdef.yaml -o gui` → 窓が開いて 3 秒後に閉じ、終了コード 0（REQ-168 で未確認だった「閉じたら 0」も解消）。
+- `BINANALYZER_GUI_AUTOCLOSE=3000 ./BinAnalyzer.Cli test.png -f png.bdef.yaml -o gui` → ウィンドウが開いて 3 秒後に閉じ、終了コード 0（REQ-168 で未確認だった「閉じたら 0」も解消）。
 - `-o tree` は初回 1.12 s（ネイティブ展開込み）、2 回目 0.08 s。
 
 ### 気づき・今後の課題
@@ -107,5 +107,5 @@ GUI モード（REQ-168）は macOS でのみ手動確認した。Windows（WebV
 - `xvfb-run` は子プロセスの stderr を stdout に束ねる。エラーメッセージを検証するときは `> out 2>&1` で両方を取る。
 - `testdata/real/` は生成物で git 管理外（README の記述と食い違っている）。CI スモーク用に `testdata/smoke/sample.png` だけをコミットした。
 - self-contained 単一ファイルは 86〜93 MB。Razor コンポーネントのために `Microsoft.AspNetCore.App` が丸ごと入るのが主因。trimming は Blazor との相性を見ながら別要件で。
-- Photino.Blazor の `Build()` 前に出る数行の `Photino.NET:` ログは `SetLogVerbosity` が効く前のもので消せない（`PhotinoBlazorAppBuilder` が内部で窓を生成しているため）。
+- Photino.Blazor の `Build()` 前に出る数行の `Photino.NET:` ログは `SetLogVerbosity` が効く前のもので消せない（`PhotinoBlazorAppBuilder` が内部でウィンドウを生成しているため）。
 - コード署名・公証は未対応。macOS では quarantine 属性の削除、Windows では SmartScreen の「詳細情報 → 実行」が必要（README に記載）。

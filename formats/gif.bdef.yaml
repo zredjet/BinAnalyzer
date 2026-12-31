@@ -4,7 +4,7 @@
 #   Image Descriptor / Extension / Trailer を switch。Extension はさらに Label で switch）。
 #   画像データと可変長の拡張データは「長さ 1 バイト + データ」のサブブロックが長さ 0 の Block Terminator まで続く形で、repeat: length_prefixed で読む。
 #   Application Extension は識別子が 'NETSCAPE' のときだけループ回数として分解する。
-# 対応していないもの: LZW 圧縮画像データの展開（サブブロックをバイト列として表示）、NETSCAPE 以外のアプリケーション拡張の中身
+# 対応していないもの: LZW 圧縮画像データの展開（サブブロックをバイト列として表示）、NETSCAPE 以外のアプリケーション拡張の内容
 #   （ANIMEXTS1.0・XMP DataXMP・ICC プロファイルなど。サブブロックとして表示）、NETSCAPE のバッファリング指定（サブブロック ID 2）
 name: GIF
 endianness: little

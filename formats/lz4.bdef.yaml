@@ -17,7 +17,7 @@ enums:
       description: "LZ4 フレーム"
     - value: 0x184D2A50
       label: skippable_frame
-      description: "スキッパブルフレーム（0x184D2A50〜0x184D2A5F。中身は読み飛ばされる任意のデータ）"
+      description: "スキッパブルフレーム（0x184D2A50〜0x184D2A5F。内容は読み飛ばされる任意のデータ）"
     - value: 0x184C2102
       label: legacy_frame
       description: "レガシーフレーム（lz4 の旧形式。lz4 -l）"

@@ -99,11 +99,11 @@ structs:
     - name: write_version
       type: uint8
       enum: file_format_version
-      description: "書き込みの版（1 = ロールバックジャーナル、2 = WAL）"
+      description: "書き込みのバージョン（1 = ロールバックジャーナル、2 = WAL）"
     - name: read_version
       type: uint8
       enum: file_format_version
-      description: "読み取りの版（1 = ロールバックジャーナル、2 = WAL）"
+      description: "読み取りのバージョン（1 = ロールバックジャーナル、2 = WAL）"
     - name: reserved_space
       type: uint8
       description: "各ページの末尾の拡張用に予約したバイト数（暗号化の拡張などが使う）"
@@ -155,7 +155,7 @@ structs:
       description: "文字列の符号化"
     - name: user_version
       type: uint32
-      description: "ユーザの版（PRAGMA user_version）"
+      description: "ユーザのバージョン（PRAGMA user_version）"
     - name: incremental_vacuum_mode
       type: uint32
       description: "増分バキュームのモードなら 0 以外"
@@ -171,7 +171,7 @@ structs:
       description: "version_number と database_size_pages が有効な変更の回数"
     - name: sqlite_version_number
       type: uint32
-      description: "最後に書き込んだ SQLite の版（3.50.4 なら 3050004）"
+      description: "最後に書き込んだ SQLite のバージョン（3.50.4 なら 3050004）"
 
   page:
     - name: page_number
@@ -257,7 +257,7 @@ structs:
   table_leaf_cell:
     - name: payload_size
       type: vlq
-      description: "ペイロード（記録）のバイト数（あふれページの分を含む）"
+      description: "ペイロード（記録）のバイト数（あふれページのバイト数を含む）"
     - name: rowid
       type: vlq
       description: "行 ID（INTEGER PRIMARY KEY の値）"

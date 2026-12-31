@@ -17,11 +17,11 @@ public sealed record GuiLaunchOptions
     /// <summary><c>-f</c> で指定されたフォーマット定義ファイルのパス。</summary>
     public string? FormatPath { get; init; }
     public Endianness? EndianOverride { get; init; }
-    /// <summary>テスト専用。指定時間後に窓を自動で閉じる（<see cref="GuiAutoClose"/>）。</summary>
+    /// <summary>テスト専用。指定時間後にウィンドウを自動で閉じる（<see cref="GuiAutoClose"/>）。</summary>
     public TimeSpan? AutoCloseAfter { get; init; }
 }
 
-/// <summary>Photino.Blazor でデスクトップ窓を開き、閉じられるまでブロックする。メインスレッドから呼ぶこと。</summary>
+/// <summary>Photino.Blazor でデスクトップウィンドウを開き、閉じられるまでブロックする。メインスレッドから呼ぶこと。</summary>
 public sealed class GuiApp
 {
     public int Run(GuiLaunchOptions options, string[]? args = null)
@@ -59,7 +59,7 @@ public sealed class GuiApp
 
         if (options.AutoCloseAfter is { } delay)
         {
-            // 窓が生成された後にタイマーを起動する。Close は UI スレッドから呼ぶ必要があるので Invoke 越しに渡す
+            // ウィンドウが生成された後にタイマーを起動する。Close は UI スレッドから呼ぶ必要があるので Invoke 越しに渡す
             var window = app.MainWindow;
             window.RegisterWindowCreatedHandler((_, _) =>
             {

@@ -15,7 +15,7 @@ namespace BinAnalyzer.Integration.Tests;
 
 /// <summary>
 /// README / docs/*.md と実装の整合性（REQ-183）。
-/// 実ファイルの照合に加え、同じチェックに「文書を更新し忘れた」入力を渡して検出できることを確かめる。
+/// 実ファイルの照合に加え、同じチェックに「文書を更新し忘れた」入力を渡して検出できることを確認する。
 /// </summary>
 public sealed class DocumentationConsistencyTests
 {

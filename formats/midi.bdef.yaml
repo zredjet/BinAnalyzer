@@ -1,11 +1,11 @@
 # Standard MIDI File（.mid / .midi / .smf）
 # 仕様: MIDI Manufacturers Association "Standard MIDI Files 1.0"（The Complete MIDI 1.0 Detailed Specification 96.1、第 3 版 2014 に収録）
-# 構造: チャンク（ID 4 バイト + 長さ 4 バイト + 中身）の並び。最初が MThd（形式・トラック数・時間の単位）で、続く MTrk の中は
+# 構造: チャンク（ID 4 バイト + 長さ 4 バイト + 内容）の並び。最初が MThd（形式・トラック数・時間の単位）で、続く MTrk の中は
 #   イベント（デルタタイム（可変長整数）+ ステータス + データ）の並び。ランニングステータス（ステータスを省いた続きのイベント）は、
 #   直前のチャンネルメッセージのステータスを状態変数に覚えておき、データの先頭バイトの最上位ビットが 0 ならそれを使う。
-#   MTrk 以外の未知のチャンクは中身をバイト列として読み飛ばす。
-# 対応していないもの: RIFF で包んだ RMID（.rmi）、テキストのメタイベントの文字コードの判定（Latin-1 として表示。日本の MIDI は Shift_JIS が多い）、
-#   システムエクスクルーシブの中身（メーカーの ID 以降）、シーケンサ固有のメタイベントの中身、XMF / SMF2
+#   MTrk 以外の未知のチャンクは内容をバイト列として読み飛ばす。
+# 対応していないもの: RIFF でラップした RMID（.rmi）、テキストのメタイベントの文字コードの判定（Latin-1 として表示。日本の MIDI は Shift_JIS が多い）、
+#   システムエクスクルーシブの内容（メーカーの ID 以降）、シーケンサ固有のメタイベントの内容、XMF / SMF2
 name: MIDI
 endianness: big
 root: midi
@@ -114,7 +114,7 @@ structs:
     - name: header_length
       type: uint32
       validate: "{header_length >= 6}"
-      description: "ヘッダの中身のバイト数（6。将来の拡張で大きくなりうる）"
+      description: "ヘッダの内容のバイト数（6。将来の拡張で大きくなりうる）"
     - name: format
       type: uint16
       enum: midi_format
@@ -162,7 +162,7 @@ structs:
       description: "チャンクの ID（'MTrk'。それ以外は未知のチャンク）"
     - name: length
       type: uint32
-      description: "中身のバイト数"
+      description: "内容のバイト数"
     - name: body
       type: switch
       switch_on: "{magic}"
@@ -170,7 +170,7 @@ structs:
       cases:
         "'MTrk'": track_events
       default: raw_event_data
-      description: "中身（MTrk はイベントの並び、それ以外はバイト列）"
+      description: "内容（MTrk はイベントの並び、それ以外はバイト列）"
 
   track_events:
     - name: events
@@ -374,4 +374,4 @@ structs:
     - name: data
       type: bytes
       size: remaining
-      description: "分解しないデータ（未知のチャンクの中身・未知のイベントの残り）"
+      description: "分解しないデータ（未知のチャンクの内容・未知のイベントの残り）"

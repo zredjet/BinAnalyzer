@@ -4,7 +4,7 @@
 # 構造: ボックス（size + type + 本体）の列（通常 ftyp → meta → mdat）。box_type で本体を switch で振り分け、
 #   コンテナ（meta・iprp・ipco・dinf・moov・trak・mdia）は子ボックスを再帰的に読む。
 #   meta の中は hdlr（'pict'）・pitm・iloc・iinf（infe の列）・iprp・iref・idat。ftyp・hdlr・dref・コンテナは formats/common/isobmff.bdef.yaml を使う。
-# 対応していないもの: iloc のアイテム配列・ipma・iref・idat の中身、アイテムプロパティ（ispe・colr・hvcC・av1C・pixi・irot 等）
+# 対応していないもの: iloc のアイテム配列・ipma・iref・idat の内容、アイテムプロパティ（ispe・colr・hvcC・av1C・pixi・irot 等）
 #   （いずれもバイト列として表示）、'uuid' ボックスの拡張型、画像シーケンスのトラック構造（moov・trak・mdia は子ボックスを並べるだけ）、
 #   符号化データ（HEVC / AV1 等）の展開
 name: HEIF

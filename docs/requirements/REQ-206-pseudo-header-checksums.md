@@ -52,7 +52,7 @@ REQ-199 で pcap の IPv4 のヘッダと ICMP のチェックサムを検証す
 |---|---|
 | BinAnalyzer.Core | `ChecksumSpec` の指定 |
 | BinAnalyzer.Dsl | YAML の読み取り・検証 |
-| BinAnalyzer.Engine | 入力のバイト列を組み立てる、`BinaryPatcher` の再計算（足した値は書き戻さない） |
+| BinAnalyzer.Engine | 入力のバイト列を組み立てる、`BinaryPatcher` の再計算（追加した値は書き戻さない） |
 | formats/pcap.bdef.yaml | TCP・UDP・ICMPv6 のチェックサム |
 | schemas/bdef.schema.json | 指定 |
 

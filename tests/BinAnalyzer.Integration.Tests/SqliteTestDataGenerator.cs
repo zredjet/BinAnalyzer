@@ -233,7 +233,7 @@ public static class SqliteTestDataGenerator
     /// 記録を持つ 3 ページのデータベース（ページサイズ 512、REQ-188）。1 ページ目はスキーマ（CREATE TABLE t(a, b, c, d, e)）、
     /// 2 ページ目は表 t の葉で、行 1 = (NULL, -1, 70000, 'abc', 1.5)、行 2 = (0, 1, 2^40, x'00FF', 'こんにちは')、
     /// 行 3 = 608 文字の文字列 1 列（ペイロード 611 バイトのうち 103 バイトがページ内、残りが 3 ページ目のあふれページ）。
-    /// sqlite3 の PRAGMA integrity_check が ok になり、SELECT で同じ値が返ることを確かめた。
+    /// sqlite3 の PRAGMA integrity_check が ok になり、SELECT で同じ値が返ることを確認した。
     /// </summary>
     public static byte[] CreateSqliteWithRecords()
     {

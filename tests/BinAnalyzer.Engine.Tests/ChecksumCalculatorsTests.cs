@@ -29,7 +29,7 @@ public class ChecksumCalculatorsTests
             compute(data).Should().NotBe(0, name);
         foreach (var (name, compute) in ChecksumCalculators.Hash)
             compute(data).Should().NotBeEmpty(name);
-        // 既知の検査値（CRC-32/ISO-HDLC）で表の対応が取り違えられていないことを確かめる
+        // 既知の検査値（CRC-32/ISO-HDLC）で表の対応が取り違えられていないことを確認する
         ChecksumCalculators.Integer[ChecksumAlgorithms.Crc32](data).Should().Be(0xCBF43926);
         ChecksumCalculators.Integer["CRC32"](data).Should().Be(0xCBF43926, "名前は大文字小文字を区別しない");
     }

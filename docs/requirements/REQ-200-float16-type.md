@@ -12,7 +12,7 @@
 
 ## 背景・動機
 
-DSL の浮動小数点数の型は `float32` / `float64` だけで、IEEE 754 の binary16（半精度）が無い。REQ-188 の見直しで、CBOR の半精度の浮動小数点数（先頭のバイト 0xF9）を値として表示できず、符号・指数・仮数の bitfield で表示している（formats/cbor.bdef.yaml の「対応していないもの」）。RFC 8949 付録 A の例（`f9 3c 00` = 1.0、`f9 7b ff` = 65504.0、`f9 7c 00` = Infinity など）を値で確かめられない。
+DSL の浮動小数点数の型は `float32` / `float64` だけで、IEEE 754 の binary16（半精度）が無い。REQ-188 の見直しで、CBOR の半精度の浮動小数点数（先頭のバイト 0xF9）を値として表示できず、符号・指数・仮数の bitfield で表示している（formats/cbor.bdef.yaml の「対応していないもの」）。RFC 8949 付録 A の例（`f9 3c 00` = 1.0、`f9 7b ff` = 65504.0、`f9 7c 00` = Infinity など）を値で確認できない。
 
 半精度は、機械学習のモデルの重み（safetensors・GGUF・ONNX）、glTF の頂点属性、OpenEXR の画素、GPU のテクスチャ（DDS / KTX）などでも使われる。
 
@@ -22,7 +22,7 @@ DSL の浮動小数点数の型は `float32` / `float64` だけで、IEEE 754 �
 
 - [x] **型 `float16`（別名 `f16`）**: 2 バイトの IEEE 754 binary16。エンディアンは他の数値型と同じく struct / フィールド / フォーマットの指定に従う。デコード結果は `DecodedFloat`（値は double。無限大・NaN・非正規化数を含む）
 - [x] 式・出力（ツリー・JSON・CSV）・GUI / TUI の詳細で、`float32` / `float64` と同じく扱う
-- [x] 型名の一覧（`FieldTypeNames`）・JSON Schema・検証・DSL リファレンスの型の表に足す
+- [x] 型名の一覧（`FieldTypeNames`）・JSON Schema・検証・DSL リファレンスの型の表に追加する
 
 ### 変更する既存機能
 
@@ -83,7 +83,7 @@ DSL の浮動小数点数の型は `float32` / `float64` だけで、IEEE 754 �
 - `Size` と `DslType` だけから精度を決める案（`IsSinglePrecision` を残したまま）は、`DslType` の無いノード（テストや差分で作るもの）で float16 を区別できないので採らなかった。GUI の編集（Patching）は `FieldEditRules` と `FieldEncoder` を通すので、公開のプロパティの変更は Core・Engine・Output・Presentation・Tui とテストの中で閉じた
 - **編集**: `FieldEncoder` は float16 を `(Half)value` で丸めて書き戻す。有限の値が float16 の範囲（絶対値 65504）を超えて無限大になるときは「float16 の範囲外です」のエラー。`Infinity` / `-Infinity` / `NaN` の入力はそのまま書ける
 - **式**: float16 の値は float32 / float64 と同じく double の変数になる（そのまま参照できる。浮動小数点数の比較・算術は元から対応していない）
-- **CBOR**: 符号・指数・仮数の bitfield（`half_float`）を外し、単精度・倍精度と並ぶ `float16_value` にした。値だけで RFC 8949 付録 A の例が確かめられ、ビットは値から分かるので残さなかった
+- **CBOR**: 符号・指数・仮数の bitfield（`half_float`）を外し、単精度・倍精度と並ぶ `float16_value` にした。値だけで RFC 8949 付録 A の例が確認でき、ビットは値から分かるので残さなかった
 - **差分の NaN の扱いを直した**: ファズの決定性のテスト（同じ入力を 2 回デコードして `DiffEngine` で比べる）が、CBOR の NaN の見本で「違う」と判定した。`DiffEngine.CompareFloat` が `==` で比べていたため、同じ NaN 同士が違い、0.0 と -0.0 が同じになっていた（float32 / float64 でも起きる元からの誤り）。double のビットの並びで比べるようにした
 - ゴールデン（test.cbor）は半精度の値を含まないので変わらない
 

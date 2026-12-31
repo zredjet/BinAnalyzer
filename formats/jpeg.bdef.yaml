@@ -5,7 +5,7 @@
 #   SOS の後のエントロピー符号化データは長さを持たないため、EOI（FF D9）の直前までを 1 つのバイト列として読む（RSTn や、プログレッシブの 2 つ目以降の DHT / SOS もここに含まれる）。
 # 対応していないもの: エントロピー符号化データの復号（ハフマン・算術符号）、SOF0 以外のフレームヘッダ（SOF1〜SOF15。拡張・プログレッシブ・ロスレス・階層型・算術符号化はバイト列として表示）、
 #   SOS ヘッダの各項目、DAC / DNL / DHP / EXP の本体、JFIF のサムネイル画像と JFXX 拡張、
-#   Exif（APP1）・XMP・ICC プロファイル（APP2）・Adobe（APP14）などの APPn の中身、マーカー前の詰め物（0xFF の連続）、EOI の後ろに続くデータ、予約マーカー RES（0x02〜0xBF）のラベル
+#   Exif（APP1）・XMP・ICC プロファイル（APP2）・Adobe（APP14）などの APPn の内容、マーカー前のパディング（0xFF の連続）、EOI の後ろに続くデータ、予約マーカー RES（0x02〜0xBF）のラベル
 name: JPEG
 endianness: big
 root: jpeg

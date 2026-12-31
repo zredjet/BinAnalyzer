@@ -57,7 +57,7 @@ dns.bdef.yaml をインポートして使えば定義を 2 つ持たずに済む
 | formats/dns.bdef.yaml | メッセージの先頭の位置、圧縮ポインタの seek、struct の名前 |
 | formats/pcap.bdef.yaml | dns.bdef.yaml のインポート、UDP のペイロードを DNS かバイト列かで読み分ける |
 | tests/BinAnalyzer.Integration.Tests | pcap の中の DNS のテストと Generator（`PcapTestDataGenerator.CreateDnsPcap`）、DNS の子の並びのテスト |
-| tests/BinAnalyzer.Fuzz.Tests | `FormatCatalog` に `CreateDnsPcap` を足す |
+| tests/BinAnalyzer.Fuzz.Tests | `FormatCatalog` に `CreateDnsPcap` を追加する |
 | testdata/golden/dns.json | `message_start` が増える |
 
 ### 変更が必要なドキュメント
@@ -73,7 +73,7 @@ dns.bdef.yaml をインポートして使えば定義を 2 つ持たずに済む
 
 - dns.bdef.yaml のルート（`dns`）の先頭に `message_start: "{_offset}"`（`padding: true`）を置き、`dns_name` のポインタの seek を `{message_start + pointer_offset}` にする。`dns_name` は `scope: isolated` だが、外側の変数は読めるので `message_start` を引ける
 - pcap の `udp_datagram` の `payload` を switch にし、`src_port` / `dst_port` が 53 / 5353 / 5355 なら `dns`、それ以外は従来のバイト列。switch に size を付けて UDP の長さで区切る（圧縮ポインタの seek はメッセージの中なので境界は広がらない）
-- Web 版のインポートの解決（HttpImportResolver）でも読めることを確かめる
+- Web 版のインポートの解決（HttpImportResolver）でも読めることを確認する
 
 ### 懸念事項
 
@@ -90,7 +90,7 @@ dns.bdef.yaml をインポートして使えば定義を 2 つ持たずに済む
 - **ペイロードが 12 バイト（DNS のヘッダー）に満たないときはバイト列のまま**にした。既存の見本（IPv6 の 5353 番の空の UDP）がデコードエラーになったため。ペイロードのバイト数も作業用の `payload_size` にまとめた（UDP の length が壊れていればキャプチャされた残り）
 - dns.bdef.yaml の `raw_data` を `dns_raw_data` に変えた（pcap の `raw_data` はリンク層の生の IP で、使う場所が多いため）。単独の DNS のゴールデンの見本には未知の型の RR が無いので、ゴールデンの差分は `message_start` だけ
 - インポートは既に avi / heif / mp4 / wav / webp が使っていて、Web 版（HttpImportResolver）と GUI の経路のテストもそのまま通った
-- tcpdump 4.99 で `CreateDnsPcap` の 4 パケット（問い合わせ・圧縮ポインタ付きの応答・mDNS の cache flush 付きの応答・1234 番の UDP）を同じ内容に読めることを確かめた。手元の Ethernet / big-endian ナノ秒 / Raw IP / Null / pcapng の見本もデコードエラー 0 件で、pcap の中の応答の値（63 個）は単独の DNS のファイルとして読んだ値と一致した
+- tcpdump 4.99 で `CreateDnsPcap` の 4 パケット（問い合わせ・圧縮ポインタ付きの応答・mDNS の cache flush 付きの応答・1234 番の UDP）を同じ内容に読めることを確認した。手元の Ethernet / big-endian ナノ秒 / Raw IP / Null / pcapng の見本もデコードエラー 0 件で、pcap の中の応答の値（63 個）は単独の DNS のファイルとして読んだ値と一致した
 
 ### 追加したテスト
 

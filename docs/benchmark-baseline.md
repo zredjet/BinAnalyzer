@@ -114,7 +114,7 @@ dotnet run -c Release --project benchmarks/BinAnalyzer.Benchmarks -- --filter '*
 | メソッド | 改善前 | 改善後 | 備考 |
 |---|---:|---:|---|
 | HexRowBuilder.Build（1 行あたり） | 0.48 µs | 0.87 µs | 祖先 ID 列を行生成時に組み立てるぶん増えたが、受入条件（50 µs）の 1/50 |
-| StructureMapBuilder.Build | 70 µs | 77 µs | セグメント上限 256 で頭打ち |
+| StructureMapBuilder.Build | 70 µs | 77 µs | セグメント上限 256 で打ち切り |
 | ChecksumSummary.Compute | 3.0 ms | 11.0 ms | チェックサムごとにパスを組み立てる |
 | NodeSearch.ByName | 5.2 ms | 5.6 ms | |
 | NodeIndex.FindByPathPattern | 43 ms / 251 MB | 171 ms / 336 MB | 全ノードのパスを検索時に生成する（索引時に持たない代償）。検索は明示操作なので許容 |

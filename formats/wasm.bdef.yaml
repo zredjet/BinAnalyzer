@@ -1,13 +1,13 @@
 # WebAssembly のバイナリモジュール（.wasm）
 # 仕様: WebAssembly Specification 3.0（2026-09-21） 第 5 章 Binary Format https://webassembly.github.io/spec/core/binary/index.html
 #   （GC の型・例外のタグ・memory64・複数メモリを含む）。共有メモリのフラグはスレッドの提案（threads）
-# 構造: マジック '\0asm' → 版（1）と層（0 = コアモジュール）→ セクション（ID 1 バイト + サイズ LEB128 + 中身）の並び。
-#   セクションの中身は ID で switch し、ほとんどは「要素数 LEB128 + 要素」のベクタ。値の型は参照型（0x63 / 0x64 + ヒープ型）が可変長なので struct にする。
+# 構造: マジック '\0asm' → 版（1）と層（0 = コアモジュール）→ セクション（ID 1 バイト + サイズ LEB128 + 内容）の並び。
+#   セクションの内容は ID で switch し、ほとんどは「要素数 LEB128 + 要素」のベクタ。値の型は参照型（0x63 / 0x64 + ヒープ型）が可変長なので struct にする。
 #   定数式（グローバルの初期値・要素とデータのオフセット）は命令を 1 つずつ読み、end（0x0B）で終わる。
 #   カスタムセクションは名前で switch し、name・producers・target_features・sourceMappingURL・build_id を分解する。
 # 対応していないもの: 関数の本体の命令（バイト列として表示）、定数式の GC（0xFB）とベクタ（0xFD）の命令、
 #   コンポーネントモデルのバイナリ（層 1。セクションはバイト列として表示）、name セクションのローカル名以降のサブセクション、
-#   LLVM のオブジェクトファイルの linking / reloc.* セクションの中身、dylink.0 の中身
+#   LLVM のオブジェクトファイルの linking / reloc.* セクションの内容、dylink.0 の内容
 name: WASM
 endianness: little
 root: wasm
@@ -204,10 +204,10 @@ enums:
       description: "関数の参照"
     - value: 0xFB
       label: gc_prefix
-      description: "GC の命令の接頭辞（struct.new など。中身は読まない）"
+      description: "GC の命令の接頭辞（struct.new など。内容は読まない）"
     - value: 0xFD
       label: vector_prefix
-      description: "ベクタの命令の接頭辞（v128.const など。中身は読まない）"
+      description: "ベクタの命令の接頭辞（v128.const など。内容は読まない）"
 
   name_subsection:
     - value: 0
@@ -256,7 +256,7 @@ structs:
       description: "マジック（00 'asm'）"
     - name: version
       type: uint16
-      description: "バイナリ形式の版（コアモジュールは 1。コンポーネントは 0x0D など）"
+      description: "バイナリ形式のバージョン（コアモジュールは 1。コンポーネントは 0x0D など）"
     - name: layer
       type: uint16
       validate: "{layer != 0 or version == 1}"
@@ -284,7 +284,7 @@ structs:
       description: "セクションの種類"
     - name: section_size
       type: uleb128
-      description: "中身のバイト数"
+      description: "内容のバイト数"
     - name: section_data
       type: switch
       size: "{section_size}"
@@ -305,7 +305,7 @@ structs:
         "12": datacount_section
         "13": tag_section
       default: raw_data
-      description: "セクションの中身（section_size バイト。ID で振り分ける）"
+      description: "セクションの内容（section_size バイト。ID で振り分ける）"
 
   # ===== 型 =====
   val_type:
@@ -344,7 +344,7 @@ structs:
         "0x5F": struct_type
         "0x5E": array_type
       default: raw_data
-      description: "型の中身"
+      description: "型の内容"
 
   rec_group:
     - name: count
@@ -371,7 +371,7 @@ structs:
         "0x5F": struct_type
         "0x5E": array_type
       default: raw_data
-      description: "部分型の中身"
+      description: "部分型の内容"
 
   sub_type_body:
     - name: supertype_count
@@ -393,7 +393,7 @@ structs:
         "0x5F": struct_type
         "0x5E": array_type
       default: raw_data
-      description: "複合型の中身"
+      description: "複合型の内容"
 
   func_type:
     - name: param_count
@@ -839,14 +839,14 @@ structs:
         "'sourceMappingURL'": source_mapping_url_section
         "'build_id'": build_id_section
       default: raw_data
-      description: "カスタムセクションの中身（名前で振り分ける。DWARF の .debug_* などはバイト列）"
+      description: "カスタムセクションの内容（名前で振り分ける。DWARF の .debug_* などはバイト列）"
 
   name_section:
     - name: subsections
       type: struct
       struct: name_subsection
       repeat: eof
-      description: "名前のサブセクション（ID + サイズ + 中身）"
+      description: "名前のサブセクション（ID + サイズ + 内容）"
 
   name_subsection:
     - name: id
@@ -855,7 +855,7 @@ structs:
       description: "サブセクションの種類"
     - name: size
       type: uleb128
-      description: "中身のバイト数"
+      description: "内容のバイト数"
     - name: content
       type: switch
       switch_on: "{id}"
@@ -871,7 +871,7 @@ structs:
         "9": name_map
         "11": name_map
       default: raw_data
-      description: "サブセクションの中身（モジュール名、または番号と名前の対応。ローカル名などの二重の対応はバイト列）"
+      description: "サブセクションの内容（モジュール名、または番号と名前の対応。ローカル名などの二重の対応はバイト列）"
 
   wasm_name:
     - name: length
@@ -923,7 +923,7 @@ structs:
       type: struct
       struct: producers_value
       repeat_count: "{value_count}"
-      description: "ツール名と版"
+      description: "ツール名とバージョン"
 
   producers_value:
     - name: name
@@ -933,7 +933,7 @@ structs:
     - name: version
       type: struct
       struct: wasm_name
-      description: "版"
+      description: "バージョン"
 
   target_features_section:
     - name: count

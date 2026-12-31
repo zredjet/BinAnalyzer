@@ -106,4 +106,4 @@ Dsl.Tests / Web.Tests は `formats/wav.bdef.yaml`, `mp4.bdef.yaml`, `common/riff
 ### 気づき・今後の課題
 
 - `testdata/real/test.wav` / `test.mp4` は git 管理外なので、テストでは同じ構造の最小バイト列（48 バイト WAV、ftyp + moov{free} + mdat の MP4）を生成している。
-- `HttpImportResolver` は共通ライブラリをフォーマットごとに再取得する（`FormatService` が定義単位でキャッシュするので 1 フォーマットにつき 1 回）。ブラウザキャッシュが効くので現状は問題ないが、定義数が増えたらリゾルバ側にテキストキャッシュを足す。
+- `HttpImportResolver` は共通ライブラリをフォーマットごとに再取得する（`FormatService` が定義単位でキャッシュするので 1 フォーマットにつき 1 回）。ブラウザキャッシュが効くので現状は問題ないが、定義数が増えたらリゾルバ側にテキストキャッシュを追加する。

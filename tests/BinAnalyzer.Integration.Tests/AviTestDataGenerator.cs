@@ -304,7 +304,7 @@ public static class AviTestDataGenerator
 
     /// <summary>
     /// OpenDML（AVI 2.0）の AVI（REQ-188）。strl に strn とスーパーインデックス（indx → ix00）、LIST 'odml' に dmlh、
-    /// movi に奇数バイトの 00dc（3 バイト + 詰め物）と標準インデックス ix00、後ろに RIFF 'AVIX' の movi を置く。
+    /// movi に奇数バイトの 00dc（3 バイト + パディング）と標準インデックス ix00、後ろに RIFF 'AVIX' の movi を置く。
     /// </summary>
     public static byte[] CreateOpenDmlAvi()
     {
@@ -345,7 +345,7 @@ public static class AviTestDataGenerator
         }
         var draft = Build(0, 0);
         var ixPos = FindChunk(draft, "ix00");
-        var framePos = FindChunk(draft, "movi") + 4 + 8;  // movi の最初の 00dc の中身
+        var framePos = FindChunk(draft, "movi") + 4 + 8;  // movi の最初の 00dc の内容
         return Build((ulong)ixPos, (ulong)framePos);
     }
 

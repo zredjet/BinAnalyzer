@@ -85,7 +85,7 @@ public class OggParsingTests
     {
         var data = OggTestDataGenerator.CreateOpusOgg();
         var second = Pages(Decode(data))[1];
-        data[Child(second, "page_data").Offset + 3] ^= 0x01;   // 2 ページ目の OpusTags の中身
+        data[Child(second, "page_data").Offset + 3] ^= 0x01;   // 2 ページ目の OpusTags の内容
 
         Pages(Decode(data)).Select(p => ((DecodedInteger)Child(p, "crc32")).ChecksumValid).Should().Equal(true, false, true);
     }

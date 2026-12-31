@@ -20,7 +20,7 @@
       "type": "uint8",
       "offset": 3,
       "size": 1,
-      "description": "FLV \u306E\u7248\uFF081\uFF09",
+      "description": "FLV \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\uFF081\uFF09",
       "name": "version",
       "value": 1,
       "hex": "0x1"
@@ -65,7 +65,7 @@
       "type": "uint32",
       "offset": 5,
       "size": 4,
-      "description": "\u30D8\u30C3\u30C0\u306E\u30D0\u30A4\u30C8\u6570\uFF08\u7248 1 \u306F 9\u3002\u30BF\u30B0\u306E\u4E26\u3073\u306E\u4F4D\u7F6E\uFF09",
+      "description": "\u30D8\u30C3\u30C0\u306E\u30D0\u30A4\u30C8\u6570\uFF08\u30D0\u30FC\u30B8\u30E7\u30F3 1 \u306F 9\u3002\u30BF\u30B0\u306E\u4E26\u3073\u306E\u4F4D\u7F6E\uFF09",
       "name": "data_offset",
       "value": 9,
       "hex": "0x9"
@@ -136,7 +136,7 @@
               "type": "bitfield",
               "offset": 14,
               "size": 3,
-              "description": "\u4E2D\u8EAB\u306E\u30D0\u30A4\u30C8\u6570\uFF0824 \u30D3\u30C3\u30C8\uFF09",
+              "description": "\u5185\u5BB9\u306E\u30D0\u30A4\u30C8\u6570\uFF0824 \u30D3\u30C3\u30C8\uFF09",
               "name": "data_size",
               "raw_value": "0x1",
               "fields": [
@@ -254,7 +254,7 @@
               "type": "uint32",
               "offset": 25,
               "size": 4,
-              "description": "\u3053\u306E\u30BF\u30B0\u306E\u30D0\u30A4\u30C8\u6570\uFF08\u4E2D\u8EAB \u002B \u30D8\u30C3\u30C0\u306E 11 \u30D0\u30A4\u30C8\u3002\u9006\u5411\u304D\u306B\u8AAD\u3080\u306E\u306B\u4F7F\u3046\uFF09",
+              "description": "\u3053\u306E\u30BF\u30B0\u306E\u30D0\u30A4\u30C8\u6570\uFF08\u5185\u5BB9 \u002B \u30D8\u30C3\u30C0\u306E 11 \u30D0\u30A4\u30C8\u3002\u9006\u5411\u304D\u306B\u8AAD\u3080\u306E\u306B\u4F7F\u3046\uFF09",
               "_validation": {
                 "passed": true,
                 "expression": "{prev_tag_size == body_size \u002B 11}"

@@ -139,7 +139,7 @@ public class TarParsingTests
         ((DecodedVirtual)Child(entries[3], "is_last")).Value.Should().Be(1L);
         ((DecodedVirtual)Child(entries[3], "mtime_value")).Value.Should().Be(1_700_000_000L);
 
-        // 4 エントリ × 1024 バイトの後ろが終端（0 ブロック 2 個 + 10240 バイトまでの詰め物）
+        // 4 エントリ × 1024 バイトの後ろが終端（0 ブロック 2 個 + 10240 バイトまでのパディング）
         var end = (DecodedBytes)Child(decoded, "end_of_archive");
         end.Offset.Should().Be(4 * 1024);
         end.RawBytes.Length.Should().Be(data.Length - 4 * 1024);

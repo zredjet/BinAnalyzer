@@ -8,7 +8,7 @@ namespace BinAnalyzer.Engine.Tests;
 
 /// <summary>
 /// REQ-180: struct / array の変数は辞書のコピーではなくデコード結果ノードそのものを束縛し、式評価時に子を引く。
-/// 以前の辞書ベースと同じ結果になること（同名は後勝ち、bitfield のサブフィールドもメンバー、配列要素のメンバー、len / sum）。
+/// 以前の辞書ベースと同じ結果になること（同名は後のものを優先し、bitfield のサブフィールドもメンバー、配列要素のメンバー、len / sum）。
 /// </summary>
 public class NodeValuesTests
 {

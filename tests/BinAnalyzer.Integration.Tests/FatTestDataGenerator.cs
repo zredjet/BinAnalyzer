@@ -212,7 +212,7 @@ public static class FatTestDataGenerator
     /// 長いファイル名とサブディレクトリを持つ FAT12 のイメージ（64 セクタ = 32 KB、REQ-188）。
     /// ルート: ボリュームラベル・README.TXT（"hello fat\n"）・"Long File Name.txt"（LONGFI~1.TXT）・削除されたエントリ・"Sub Dir"（SUBDIR~1、クラスタ 4 → 5）。
     /// "Sub Dir" は '.'・'..' と F00.TXT〜F19.TXT の 22 エントリで、1 クラスタ（16 エントリ）に収まらず FAT の連鎖で 2 クラスタ目に続く。
-    /// macOS でマウントでき、fsck_msdos が問題を報告しないことを確かめた。
+    /// macOS でマウントでき、fsck_msdos が問題を報告しないことを確認した。
     /// </summary>
     public static byte[] CreateFat12ImageWithLongNames()
     {

@@ -1,11 +1,11 @@
 # AVI 動画（.avi。OpenDML の AVI 2.0 を含む）
 # 仕様: Microsoft "AVI RIFF File Reference"（Microsoft Learn） https://learn.microsoft.com/en-us/windows/win32/directshow/avi-riff-file-reference 、
 #   OpenDML AVI File Format Extensions 1.02（1996。AVIX・indx・ix##・dmlh）
-# 構造: 'RIFF' + 大きさ + 'AVI ' → チャンク（ID 4 バイト + 大きさ 4 バイト + 中身 + 奇数なら詰め物）の並び。
-#   LIST（hdrl・strl・movi・INFO・odml）は種類 + 子チャンクの並びとして再帰的に読む。strf の中身は直前の strh の fccType で switch し、
+# 構造: 'RIFF' + 大きさ + 'AVI ' → チャンク（ID 4 バイト + 大きさ 4 バイト + 内容 + 奇数ならパディング）の並び。
+#   LIST（hdrl・strl・movi・INFO・odml）は種類 + 子チャンクの並びとして再帰的に読む。strf の内容は直前の strh の fccType で switch し、
 #   音声の WAVEFORMATEX と LIST 'INFO' は formats/common/riff.bdef.yaml を使う。
 #   1 GiB を超える OpenDML のファイルの後続の 'RIFF' 'AVIX' も、同じチャンクとして読む。
-# 対応していないもの: 映像・音声のフレームの中身（movi の 00dc / 01wb などはバイト列）、vprp（映像の属性）の分解、
+# 対応していないもの: 映像・音声のフレームの内容（movi の 00dc / 01wb などはバイト列）、vprp（映像の属性）の分解、
 #   OpenDML のフィールドの索引（AVI_INDEX_2FIELD）、索引の各エントリとフレームの対応付け
 name: AVI
 endianness: little
@@ -88,7 +88,7 @@ structs:
       description: "チャンクの ID（'LIST'・'avih'・'strh'・'strf'・'idx1'・'JUNK' など。movi の中は '00dc'（ストリーム 0 の映像）・'01wb'（ストリーム 1 の音声）など）"
     - name: chunk_size
       type: uint32
-      description: "中身のバイト数（詰め物を含まない）"
+      description: "内容のバイト数（パディングを含まない）"
     - name: data
       type: switch
       size: "{chunk_size}"
@@ -104,13 +104,13 @@ structs:
         "'indx'": avi_super_index
         "'dmlh'": extended_avi_header
       default: raw_data
-      description: "チャンクの中身（ID で振り分ける。ix##（OpenDML の標準インデックス）は indx と同じ形。JUNK は位置合わせの詰め物、movi の中のフレームはバイト列）"
+      description: "チャンクの内容（ID で振り分ける。ix##（OpenDML の標準インデックス）は indx と同じ形。JUNK は位置合わせのパディング、movi の中のフレームはバイト列）"
     - name: padding
       type: bytes
       size: "{chunk_size % 2}"
       if: "{chunk_size % 2 != 0 ? remaining > 0 : 0}"
       padding: true
-      description: "次のチャンクを 2 バイト境界にそろえる詰め物（中身が奇数バイトのとき）"
+      description: "次のチャンクを 2 バイト境界にそろえるパディング（内容が奇数バイトのとき）"
 
   list_chunk:
     - name: list_type
@@ -124,7 +124,7 @@ structs:
       cases:
         "'INFO'": info_chunk_data
       default: sub_chunk_list
-      description: "リストの中身（INFO は項目、それ以外は子チャンクの並び）"
+      description: "リストの内容（INFO は項目、それ以外は子チャンクの並び）"
 
   sub_chunk_list:
     - name: sub_chunks
@@ -323,7 +323,7 @@ structs:
       description: "チャンクの位置（movi の 'movi' の位置から。実装によってはファイル先頭から）"
     - name: dwSize
       type: uint32
-      description: "チャンクの中身のバイト数"
+      description: "チャンクの内容のバイト数"
 
   avi_super_index:
     - name: wLongsPerEntry
@@ -404,7 +404,7 @@ structs:
   standard_index_entry:
     - name: dwOffset
       type: uint32
-      description: "フレームの中身の位置（qwBaseOffset から。チャンクのヘッダの後ろ）"
+      description: "フレームの内容の位置（qwBaseOffset から。チャンクのヘッダの後ろ）"
     - name: dwSize
       type: uint32
       description: "フレームのバイト数（最上位ビットが 1 ならキーフレームでない）"

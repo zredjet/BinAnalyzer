@@ -118,7 +118,7 @@
 | 4 | msgpack / cbor のランダム入力で Continue モードがタイムアウト | `repeat_count` の要素が入れ子の奥で失敗して 0 バイトしか進まない場合、`ContainsError` が直下しか見ないため打ち切られず、壊れた count（数十億）回まわっていた | `ContainsError` を再帰にし、`repeat_count` / `until` / `while` にも「位置が進まないエラー要素で打ち切る」ガードを追加（従来は `repeat: eof` のみ） |
 | 5 | ELF の切り詰め・変異で `body` のサイズが -16（ゴールデンにもそのまま記録されていた） | `seek`（restore 無し）で struct の先頭より前に戻ると `Size = 終了位置 - 開始位置` が負になる | struct / switch のサイズを 0 に丸める |
 | 6 | OTF を 2 バイトに切り詰めると Continue モードで数秒 | `numTables` の壊れた値（20308）のぶんエラー要素を積んでいた | #4 のガードで 1 要素目で打ち切られる |
-| 7 | PE の完全なサンプルが Stop モードで `Variable 'magic' not found`（旧エンジンでも同じ） | `pe.bdef.yaml` の `optional_header` が、その中で初めて読む `magic` を `switch_on` に使っていた。Continue モードでは error ノードになるだけなので統合テストとゴールデンがそれを正としていた | `optional_header` を struct にして `magic` を先に読み、残りを `size: remaining` の switch に。ゴールデンを再生成 |
+| 7 | PE の完全なサンプルが Stop モードで `Variable 'magic' not found`（旧エンジンでも同じ） | `pe.bdef.yaml` の `optional_header` が、その中で初めて読む `magic` を `switch_on` に使っていた。Continue モードでは error ノードになるだけなので統合テストとゴールデンがそれを正しいとしていた | `optional_header` を struct にして `magic` を先に読み、残りを `size: remaining` の switch に。ゴールデンを再生成 |
 
 ゴールデンの変更: ico（image_data が構造として読める）、pe（optional_header 全体が読める）、elf（`body` のサイズ -16 → 0）、avi（EOF の chunk で `chunk_size` が外側の値にフォールバックしなくなり、`data` / `padding` が「未定義」エラーになる）。
 

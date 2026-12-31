@@ -699,7 +699,7 @@
                               "type": "ascii",
                               "offset": 24,
                               "size": 4,
-                              "description": "ASCII \u306E\u6587\u5B57\u5217\uFF08\u672B\u5C3E\u306E NUL \u306F\u8A70\u3081\u7269\uFF09",
+                              "description": "ASCII \u306E\u6587\u5B57\u5217\uFF08\u672B\u5C3E\u306E NUL \u306F\u30D1\u30C7\u30A3\u30F3\u30B0\uFF09",
                               "name": "value",
                               "value": "webm",
                               "encoding": "ascii"
@@ -1587,7 +1587,7 @@
                                           "type": "utf8",
                                           "offset": 74,
                                           "size": 11,
-                                          "description": "UTF-8 \u306E\u6587\u5B57\u5217\uFF08\u672B\u5C3E\u306E NUL \u306F\u8A70\u3081\u7269\uFF09",
+                                          "description": "UTF-8 \u306E\u6587\u5B57\u5217\uFF08\u672B\u5C3E\u306E NUL \u306F\u30D1\u30C7\u30A3\u30F3\u30B0\uFF09",
                                           "name": "value",
                                           "value": "BinAnalyzer",
                                           "encoding": "utf8"
@@ -1694,7 +1694,7 @@
                                           "type": "utf8",
                                           "offset": 88,
                                           "size": 9,
-                                          "description": "UTF-8 \u306E\u6587\u5B57\u5217\uFF08\u672B\u5C3E\u306E NUL \u306F\u8A70\u3081\u7269\uFF09",
+                                          "description": "UTF-8 \u306E\u6587\u5B57\u5217\uFF08\u672B\u5C3E\u306E NUL \u306F\u30D1\u30C7\u30A3\u30F3\u30B0\uFF09",
                                           "name": "value",
                                           "value": "\u30C6\u30B9\u30C8",
                                           "encoding": "utf8"
@@ -2319,7 +2319,7 @@
                                                       "type": "ascii",
                                                       "offset": 120,
                                                       "size": 5,
-                                                      "description": "ASCII \u306E\u6587\u5B57\u5217\uFF08\u672B\u5C3E\u306E NUL \u306F\u8A70\u3081\u7269\uFF09",
+                                                      "description": "ASCII \u306E\u6587\u5B57\u5217\uFF08\u672B\u5C3E\u306E NUL \u306F\u30D1\u30C7\u30A3\u30F3\u30B0\uFF09",
                                                       "name": "value",
                                                       "value": "V_VP8",
                                                       "encoding": "ascii"
@@ -2996,7 +2996,7 @@
                                           "type": "bytes",
                                           "offset": 147,
                                           "size": 5,
-                                          "description": "\u30D5\u30EC\u30FC\u30E0\u306E\u30C7\u30FC\u30BF\uFF08\u30EC\u30FC\u30B7\u30F3\u30B0\u304C\u3042\u308C\u3070\u8907\u6570\u306E\u30D5\u30EC\u30FC\u30E0\u306E\u5927\u304D\u3055\u3068\u4E2D\u8EAB\uFF09",
+                                          "description": "\u30D5\u30EC\u30FC\u30E0\u306E\u30C7\u30FC\u30BF\uFF08\u30EC\u30FC\u30B7\u30F3\u30B0\u304C\u3042\u308C\u3070\u8907\u6570\u306E\u30D5\u30EC\u30FC\u30E0\u306E\u5927\u304D\u3055\u3068\u5185\u5BB9\uFF09",
                                           "name": "frame_data",
                                           "hex": "66 72 61 6D 65"
                                         }

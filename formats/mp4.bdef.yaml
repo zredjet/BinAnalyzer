@@ -1,12 +1,12 @@
 # MP4 / M4A / MOV 系の動画・音声（.mp4 / .m4a / .m4v / .mov。フラグメント MP4 を含む）
 # 仕様: ISO/IEC 14496-12:2022（ISO Base Media File Format）、ISO/IEC 14496-14:2020（MP4）、ISO/IEC 14496-15:2022（AVC / HEVC の格納）、
 #   ISO/IEC 14496-1:2010（esds の記述子）、Opus in ISOBMFF 0.8.1（dOps）、Apple の QuickTime File Format（iTunes のメタデータの ilst）
-# 構造: box（大きさ 4 バイト + 種類 4 バイト + [64 ビットの大きさ] + ['uuid' の拡張型] + 中身）の並び。種類で switch し、コンテナは子 box を再帰的に読む。
+# 構造: box（大きさ 4 バイト + 種類 4 バイト + [64 ビットの大きさ] + ['uuid' の拡張型] + 内容）の並び。種類で switch し、コンテナは子 box を再帰的に読む。
 #   stsd のサンプルエントリは形式（avc1・hvc1・mp4a・Opus など）で映像・音声に分け、その後ろの子 box（avcC・hvcC・esds・pasp など）も読む。
 #   ftyp・hdlr・dref・コンテナは formats/common/isobmff.bdef.yaml を使う。
-# 対応していないもの: 映像・音声のサンプル（mdat はバイト列）、avcC / hvcC の SPS・PPS の中身（NAL ユニットはバイト列）、
-#   QuickTime の古い形式（version / flags の無い meta、音声のサンプルエントリの版 1 / 2 の追加フィールド、'wide' 以外の QuickTime 固有の atom）、
-#   サンプルグループ（sgpd / sbgp）・sdtp・fiel・tfra・暗号化（sinf / pssh / senc）・HDR のメタデータ box の分解、iTunes のメタデータの画像の中身
+# 対応していないもの: 映像・音声のサンプル（mdat はバイト列）、avcC / hvcC の SPS・PPS の内容（NAL ユニットはバイト列）、
+#   QuickTime の古い形式（version / flags の無い meta、音声のサンプルエントリのバージョン 1 / 2 の追加フィールド、'wide' 以外の QuickTime 固有の atom）、
+#   サンプルグループ（sgpd / sbgp）・sdtp・fiel・tfra・暗号化（sinf / pssh / senc）・HDR のメタデータ box の分解、iTunes のメタデータの画像の内容
 name: MP4
 endianness: big
 root: mp4_file
@@ -233,13 +233,13 @@ structs:
         "'skip'": raw_data
         "'wide'": raw_data
       default: raw_data
-      description: "box の中身（種類で振り分ける。mdat・free などと未対応の box はバイト列）"
+      description: "box の内容（種類で振り分ける。mdat・free などと未対応の box はバイト列）"
 
   # ===== 映像・音声の全体 =====
   mvhd_box:
     - name: version
       type: uint8
-      description: "box の版（0 = 32 ビットの時刻、1 = 64 ビットの時刻）"
+      description: "box のバージョン（0 = 32 ビットの時刻、1 = 64 ビットの時刻）"
     - name: flags
       type: bytes
       size: "3"
@@ -298,7 +298,7 @@ structs:
   tkhd_box:
     - name: version
       type: uint8
-      description: "box の版（0 = 32 ビットの時刻、1 = 64 ビットの時刻）"
+      description: "box のバージョン（0 = 32 ビットの時刻、1 = 64 ビットの時刻）"
     - name: flags
       type: bitfield
       size: "3"
@@ -389,7 +389,7 @@ structs:
   mdhd_box:
     - name: version
       type: uint8
-      description: "box の版（0 = 32 ビットの時刻、1 = 64 ビットの時刻）"
+      description: "box のバージョン（0 = 32 ビットの時刻、1 = 64 ビットの時刻）"
     - name: flags
       type: bytes
       size: "3"
@@ -428,7 +428,7 @@ structs:
       fields:
         - name: pad
           bits: "15"
-          description: "詰め物（0）"
+          description: "パディング（0）"
         - name: char1
           bits: "14:10"
           description: "1 文字目（+ 0x60 で ASCII の小文字）"
@@ -445,7 +445,7 @@ structs:
   smhd_box:
     - name: version
       type: uint8
-      description: "box の版（0）"
+      description: "box のバージョン（0）"
     - name: flags
       type: bytes
       size: "3"
@@ -460,7 +460,7 @@ structs:
   vmhd_box:
     - name: version
       type: uint8
-      description: "box の版（0）"
+      description: "box のバージョン（0）"
     - name: flags
       type: bytes
       size: "3"
@@ -476,7 +476,7 @@ structs:
   meta_box:
     - name: version
       type: uint8
-      description: "box の版（0）"
+      description: "box のバージョン（0）"
     - name: flags
       type: bytes
       size: "3"
@@ -536,7 +536,7 @@ structs:
   stsd_box:
     - name: version
       type: uint8
-      description: "box の版（0）"
+      description: "box のバージョン（0）"
     - name: flags
       type: bytes
       size: "3"
@@ -586,7 +586,7 @@ structs:
         "'enca'": audio_sample_entry
         "'samr'": audio_sample_entry
       default: raw_data
-      description: "エントリの中身（映像・音声のサンプルエントリ。字幕などはバイト列）"
+      description: "エントリの内容（映像・音声のサンプルエントリ。字幕などはバイト列）"
 
   visual_sample_entry:
     - name: reserved
@@ -656,7 +656,7 @@ structs:
       description: "dref の中のデータ参照の番号（1 から）"
     - name: entry_version
       type: uint16
-      description: "エントリの版（ISO では 0。QuickTime では 1 / 2 で後ろにフィールドが増える）"
+      description: "エントリのバージョン（ISO では 0。QuickTime では 1 / 2 で後ろにフィールドが増える）"
     - name: reserved2
       type: bytes
       size: "6"
@@ -690,7 +690,7 @@ structs:
   stts_box:
     - name: version
       type: uint8
-      description: "box の版（0）"
+      description: "box のバージョン（0）"
     - name: flags
       type: bytes
       size: "3"
@@ -715,7 +715,7 @@ structs:
   ctts_box:
     - name: version
       type: uint8
-      description: "box の版（0 = 符号なし、1 = 符号付きのオフセット）"
+      description: "box のバージョン（0 = 符号なし、1 = 符号付きのオフセット）"
     - name: flags
       type: bytes
       size: "3"
@@ -735,12 +735,12 @@ structs:
       description: "同じずれのサンプルの数"
     - name: sample_offset
       type: int32
-      description: "表示時刻 − 復号時刻（timescale の単位。版 0 では符号なしとして書かれる）"
+      description: "表示時刻 − 復号時刻（timescale の単位。バージョン 0 では符号なしとして書かれる）"
 
   stsc_box:
     - name: version
       type: uint8
-      description: "box の版（0）"
+      description: "box のバージョン（0）"
     - name: flags
       type: bytes
       size: "3"
@@ -768,7 +768,7 @@ structs:
   stsz_box:
     - name: version
       type: uint8
-      description: "box の版（0）"
+      description: "box のバージョン（0）"
     - name: flags
       type: bytes
       size: "3"
@@ -794,7 +794,7 @@ structs:
   stco_box:
     - name: version
       type: uint8
-      description: "box の版（0）"
+      description: "box のバージョン（0）"
     - name: flags
       type: bytes
       size: "3"
@@ -816,7 +816,7 @@ structs:
   co64_box:
     - name: version
       type: uint8
-      description: "box の版（0）"
+      description: "box のバージョン（0）"
     - name: flags
       type: bytes
       size: "3"
@@ -832,7 +832,7 @@ structs:
   stss_box:
     - name: version
       type: uint8
-      description: "box の版（0）"
+      description: "box のバージョン（0）"
     - name: flags
       type: bytes
       size: "3"
@@ -848,7 +848,7 @@ structs:
   elst_box:
     - name: version
       type: uint8
-      description: "box の版（0 = 32 ビット、1 = 64 ビット）"
+      description: "box のバージョン（0 = 32 ビット、1 = 64 ビット）"
     - name: flags
       type: bytes
       size: "3"
@@ -861,13 +861,13 @@ structs:
       struct: elst_entry_v0
       repeat_count: "{entry_count}"
       if: "{version == 0}"
-      description: "編集の表（版 0）"
+      description: "編集の表（バージョン 0）"
     - name: entries_v1
       type: struct
       struct: elst_entry_v1
       repeat_count: "{entry_count}"
       if: "{version == 1}"
-      description: "編集の表（版 1）"
+      description: "編集の表（バージョン 1）"
 
   elst_entry_v0:
     - name: segment_duration
@@ -901,7 +901,7 @@ structs:
   avcc_box:
     - name: configuration_version
       type: uint8
-      description: "設定の版（1）"
+      description: "設定のバージョン（1）"
     - name: avc_profile_indication
       type: uint8
       description: "プロファイル（66 = Baseline、77 = Main、100 = High など。SPS の profile_idc）"
@@ -964,7 +964,7 @@ structs:
   hvcc_box:
     - name: configuration_version
       type: uint8
-      description: "設定の版（1）"
+      description: "設定のバージョン（1）"
     - name: profile
       type: bitfield
       size: "1"
@@ -1096,12 +1096,12 @@ structs:
       type: struct
       struct: parameter_set
       repeat_count: "{num_nalus}"
-      description: "NAL ユニット（長さ 2 バイト + 中身）"
+      description: "NAL ユニット（長さ 2 バイト + 内容）"
 
   esds_box:
     - name: version
       type: uint8
-      description: "box の版（0）"
+      description: "box のバージョン（0）"
     - name: flags
       type: bytes
       size: "3"
@@ -1119,7 +1119,7 @@ structs:
       description: "記述子の種類"
     - name: length
       type: vlq
-      description: "中身のバイト数（1〜4 バイトの可変長。各バイトの下位 7 ビット、最上位ビットは続きの印）"
+      description: "内容のバイト数（1〜4 バイトの可変長。各バイトの下位 7 ビット、最上位ビットは継続を示すフラグ）"
     - name: body
       type: switch
       switch_on: "{tag}"
@@ -1130,7 +1130,7 @@ structs:
         "0x05": decoder_specific_info
         "0x06": sl_config_descriptor
       default: raw_data
-      description: "記述子の中身"
+      description: "記述子の内容"
 
   es_descriptor:
     - name: es_id
@@ -1261,7 +1261,7 @@ structs:
   dops_box:
     - name: version
       type: uint8
-      description: "版（0）"
+      description: "バージョン（0）"
     - name: output_channel_count
       type: uint8
       description: "出力のチャンネル数"
@@ -1341,7 +1341,7 @@ structs:
   mfhd_box:
     - name: version
       type: uint8
-      description: "box の版（0）"
+      description: "box のバージョン（0）"
     - name: flags
       type: bytes
       size: "3"
@@ -1353,7 +1353,7 @@ structs:
   tfhd_box:
     - name: version
       type: uint8
-      description: "box の版（0）"
+      description: "box のバージョン（0）"
     - name: flags
       type: bitfield
       size: "3"
@@ -1407,7 +1407,7 @@ structs:
   tfdt_box:
     - name: version
       type: uint8
-      description: "box の版（0 = 32 ビット、1 = 64 ビット）"
+      description: "box のバージョン（0 = 32 ビット、1 = 64 ビット）"
     - name: flags
       type: bytes
       size: "3"
@@ -1424,7 +1424,7 @@ structs:
   trun_box:
     - name: version
       type: uint8
-      description: "box の版（0 = composition_time_offset は符号なし、1 = 符号付き）"
+      description: "box のバージョン（0 = composition_time_offset は符号なし、1 = 符号付き）"
     - name: flags
       type: bitfield
       size: "3"
@@ -1481,12 +1481,12 @@ structs:
     - name: sample_composition_time_offset
       type: int32
       if: "{sample_composition_time_offsets_present == 1}"
-      description: "表示時刻 − 復号時刻（版 0 では符号なしとして書かれる）"
+      description: "表示時刻 − 復号時刻（バージョン 0 では符号なしとして書かれる）"
 
   trex_box:
     - name: version
       type: uint8
-      description: "box の版（0）"
+      description: "box のバージョン（0）"
     - name: flags
       type: bytes
       size: "3"
@@ -1510,7 +1510,7 @@ structs:
   mehd_box:
     - name: version
       type: uint8
-      description: "box の版（0 = 32 ビット、1 = 64 ビット）"
+      description: "box のバージョン（0 = 32 ビット、1 = 64 ビット）"
     - name: flags
       type: bytes
       size: "3"
@@ -1527,7 +1527,7 @@ structs:
   mfro_box:
     - name: version
       type: uint8
-      description: "box の版（0）"
+      description: "box のバージョン（0）"
     - name: flags
       type: bytes
       size: "3"
@@ -1539,7 +1539,7 @@ structs:
   sidx_box:
     - name: version
       type: uint8
-      description: "box の版（0 = 32 ビット、1 = 64 ビットの時刻と位置）"
+      description: "box のバージョン（0 = 32 ビット、1 = 64 ビットの時刻と位置）"
     - name: flags
       type: bytes
       size: "3"

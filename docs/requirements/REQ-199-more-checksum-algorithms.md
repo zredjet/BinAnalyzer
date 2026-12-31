@@ -1,4 +1,4 @@
-# REQ-199: インターネットチェックサム・Ogg の CRC-32・32 ビットの合計のチェックサムを足す
+# REQ-199: インターネットチェックサム・Ogg の CRC-32・32 ビットの合計のチェックサムを追加する
 
 ## メタ情報
 
@@ -20,17 +20,17 @@ REQ-188 の見直しで、チェックサムのアルゴリズムが無いため
 | ogg | ページの CRC | CRC-32（多項式 0x04C11DB7、初期値 0、入力・出力を反転しない、最後の XOR 無し） |
 | otf | 表のレコードのチェックサム | ビッグエンディアンの uint32 の合計（2^32 で割った余り。表の長さが 4 の倍数でなければ 0 で埋める） |
 
-どれも範囲（`checksum:` の `range` / `ranges`）と `exclude_self` の既存の仕組みに、アルゴリズムを足すだけで検証できる。範囲の先頭は、REQ-194 の `_offset` で取っておいた位置で書ける。
+どれも範囲（`checksum:` の `range` / `ranges`）と `exclude_self` の既存の仕組みに、アルゴリズムを追加するだけで検証できる。範囲の先頭は、REQ-194 の `_offset` で取っておいた位置で書ける。
 
 ## 機能要件
 
 ### 追加する機能
 
-- [x] **整数系のアルゴリズムを 3 つ足す**（`internet-checksum`・`crc32-ogg`・`sum32-be`）
+- [x] **整数系のアルゴリズムを 3 つ追加する**（`internet-checksum`・`crc32-ogg`・`sum32-be`）
   - `internet-checksum`: RFC 1071。16 ビットのビッグエンディアンの語の 1 の補数の和の 1 の補数。長さが奇数なら最後に 0 のバイトを足す。16 ビットのフィールドに指定する
   - `crc32-ogg`: 上の表の CRC-32。32 ビットのフィールドに指定する
   - `sum32-be`: ビッグエンディアンの uint32 の合計（2^32 で割った余り）。長さが 4 の倍数でなければ 0 で埋めて計算する。32 ビットのフィールドに指定する
-- [x] ChecksumAlgorithms の一覧・Engine の計算・DSL リファレンスの対応アルゴリズムの表に足す（REQ-187 の同期のテストで固定されている）
+- [x] ChecksumAlgorithms の一覧・Engine の計算・DSL リファレンスの対応アルゴリズムの表に追加する（REQ-187 の同期のテストで固定されている）
 
 ### 変更する既存機能
 
@@ -90,20 +90,20 @@ REQ-188 の見直しで、チェックサムのアルゴリズムが無いため
 
 ### 実装中の設計変更
 
-- **名前と表示名**: `internet-checksum`（Internet Checksum）・`crc32-ogg`（CRC-32/Ogg）・`sum32-be`（Sum-32/BE）。Ogg の CRC のパラメータ（多項式 0x04C11DB7・非反転・初期値 0・最後の XOR 無し）は reveng のカタログに名前が無いので、使う形式の名前を付けた。検査値（"123456789"）は 0x89A1897F。DSL リファレンスに、`crc32` との違いを含めて 3 つの計算の表を足した
+- **名前と表示名**: `internet-checksum`（Internet Checksum）・`crc32-ogg`（CRC-32/Ogg）・`sum32-be`（Sum-32/BE）。Ogg の CRC のパラメータ（多項式 0x04C11DB7・非反転・初期値 0・最後の XOR 無し）は reveng のカタログに名前が無いので、使う形式の名前を付けた。検査値（"123456789"）は 0x89A1897F。DSL リファレンスに、`crc32` との違いを含めて 3 つの計算の表を追加した
 - **チェックサムの範囲は、その欄を読んだ時点の変数で決まる**。ogg の CRC の範囲（ページ全体）はこの後ろのセグメント表、otf の表のチェックサムの範囲はこの後ろの offset / length で決まるので、設計方針の書き方では求められなかった。**`seek` + `seek_restore` で先に覗く作業用のフィールド**（`padding: true`。ツリーには出ない）を置いた。ogg は `peek_num_segments` と `peek_segment_table`、otf は `peek_offset` と `peek_length`。範囲の式を構造体の終わりに遅らせて評価するエンジンの変更も考えたが、既存のチェックサムの `_offset` などの意味が変わり、パッチの再計算（BinaryPatcher）にも関わるので採らなかった。JSON とゴールデンには先読みの値が増える
 - **範囲の先頭は、チェックサムの欄を読んだ後の `_offset` から引いて求める**（IPv4 は `_offset - 12`、ICMP は `_offset - 4`、ogg は `_offset - 26`）。先頭の位置を取っておく作業用の値が要らない。ICMP の範囲の終わりは `remaining`（IPv4 の total_length で区切ったスコープの残り）
-- **途中で切れたデータ**: IPv4 と ogg の範囲の大きさは、残りのバイト数で抑えた（範囲がデータの外に出るとデコードエラーになるため）。スナップ長で切れたパケット・途中で切れた Ogg のページは ✗ になる。otf は抑えていない（表がデータの外にあれば、表の中身の seek も元からデコードエラーになる）
+- **途中で切れたデータ**: IPv4 と ogg の範囲の大きさは、残りのバイト数で抑えた（範囲がデータの外に出るとデコードエラーになるため）。スナップ長で切れたパケット・途中で切れた Ogg のページは ✗ になる。otf は抑えていない（表がデータの外にあれば、表の内容の seek も元からデコードエラーになる）
 - **ICMPv6 は検証しない**: 同じ `icmp_message` を ICMP と ICMPv6 で使っているので、`if:` が排他の同じ名前の 2 つの `checksum`（`version == 4` のときだけ検証）に分けた。TCP・UDP のチェックサムの説明に、擬似ヘッダを含むので検証しないことを書いた
 - **otf の head**: `if:` が排他の 2 つの `checksum` に分け、head は検証しない（`ChecksumValid` が null）
-- **Generator**: pcap の ICMP のエコーにチェックサムを書き（IPv4 のヘッダのチェックサムを書く処理を共通のヘルパーにした）、otf の `Sfnt` が表のチェックサムを書くようにした（head 以外）。ICMPv6 の見本（`CreateIcmpv6Pcap`）を足した。ogg の `CreateOpusOgg` は元から正しい CRC を書いている
+- **Generator**: pcap の ICMP のエコーにチェックサムを書き（IPv4 のヘッダのチェックサムを書く処理を共通のヘルパーにした）、otf の `Sfnt` が表のチェックサムを書くようにした（head 以外）。ICMPv6 の見本（`CreateIcmpv6Pcap`）を追加した。ogg の `CreateOpusOgg` は元から正しい CRC を書いている
 - **ゴールデン**: 手で作った test.pcap（IPv4 のヘッダのチェックサムが 0）と test.ogg（CRC が 0）は ✗（`checksum_valid: false`）になった。test.otf は head だけなので検証しない。ゴールデンの入力は変えていない
 
 ### 照合
 
 - **Ogg**: ffmpeg 9.0（Ogg の muxer は libavformat。libogg ではない）が書いた Opus・FLAC・Vorbis（ネイティブのエンコーダ）の 11 ページがすべて ✓。1 バイト書き換えたページだけ ✗。ffmpeg の Opus の最初のページを Engine のテストの値にした。手元に libogg で書くツール（oggenc）が無かった
 - **OTF**: macOS のシステムのフォント 21 個（fontTools が「チェックサムが合わない」と判定する表を持つ 8 個を含む）で、表ごとの ✓ / ✗ が fontTools 4.63 の `sfnt.calcChecksum` の判定と一致した。TTC（ThonburiUI.ttc）の 32 の表も ✓。システムのフォント 254 個のうち 73 の表は、フォントに書かれた値が合わない（fontTools でも同じ）
-- **pcap**: 手元の見本で、IPv4 のヘッダと ICMP の判定が tcpdump 4.99 の `-vvv` と一致した（tcpdump が `wrong icmp cksum 0 (->1927)` と出す ICMP は ✗ で、期待値 0x1927）。Generator の見本も tcpdump が誤りを出さないことを確かめた
+- **pcap**: 手元の見本で、IPv4 のヘッダと ICMP の判定が tcpdump 4.99 の `-vvv` と一致した（tcpdump が `wrong icmp cksum 0 (->1927)` と出す ICMP は ✗ で、期待値 0x1927）。Generator の見本も tcpdump が誤りを出さないことを確認した
 
 ### 追加したテスト
 

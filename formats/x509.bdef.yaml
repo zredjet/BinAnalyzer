@@ -1,9 +1,9 @@
 # X.509 の証明書（DER）
 # 仕様: RFC 5280 Internet X.509 Public Key Infrastructure Certificate and CRL Profile（2008）、ITU-T X.690（2021）の DER、
 #   RFC 8410（Ed25519・X25519）・RFC 9881 / FIPS 204（ML-DSA）・CA/Browser Forum の OID。OpenSSL 3.6 が出力した証明書で照合した
-# 構造: Certificate ::= SEQUENCE { tbsCertificate, signatureAlgorithm, signatureValue }。tbsCertificate は版（[0]、省略可）・シリアル番号・署名の方式・発行者・
-#   有効期間・主体・公開鍵の情報・[1] / [2] の一意の ID・[3] の拡張の並び。各要素は DER の TLV（識別子 1 バイト + 長さ + 中身）で、構造型の中身は TLV の並び。
-#   拡張の値（extnValue の OCTET STRING）の中身も DER として分解する。ファイルの中の複数の証明書を順に読む
+# 構造: Certificate ::= SEQUENCE { tbsCertificate, signatureAlgorithm, signatureValue }。tbsCertificate はバージョン（[0]、省略可）・シリアル番号・署名の方式・発行者・
+#   有効期間・主体・公開鍵の情報・[1] / [2] の一意の ID・[3] の拡張の並び。各要素は DER の TLV（識別子 1 バイト + 長さ + 内容）で、構造型の内容は TLV の並び。
+#   拡張の値（extnValue の OCTET STRING）の内容も DER として分解する。ファイルの中の複数の証明書を順に読む
 # 対応していないもの: PEM（base64 のテキスト。openssl x509 -outform der で DER にする）、BER の不定長・31 以上のタグ番号、証明書以外の DER（CSR・CRL・秘密鍵・PKCS#7）の名前付きの分解、
 #   9 バイト以上の INTEGER の値（バイト列で表示）、UniversalString、署名の検証、表に無い OID の名前（数字のみ）、文脈固有のタグの暗黙の型（[1]・[2]・[6] は GeneralName の文字列として表示し、ほかはバイト列）
 name: X509
@@ -87,13 +87,13 @@ enums:
   x509_version:
     - value: 0
       label: v1
-      description: "版 1"
+      description: "バージョン 1"
     - value: 1
       label: v2
-      description: "版 2（一意の ID を持てる）"
+      description: "バージョン 2（一意の ID を持てる）"
     - value: 2
       label: v3
-      description: "版 3（拡張を持てる）"
+      description: "バージョン 3（拡張を持てる）"
 
 structs:
   x509_file:
@@ -112,7 +112,7 @@ structs:
     - name: tbs_certificate
       type: struct
       struct: tbs_certificate
-      description: "署名の対象の証明書の中身（TBSCertificate）"
+      description: "署名の対象の証明書の内容（TBSCertificate）"
     - name: signature_algorithm
       type: struct
       struct: der_tlv
@@ -132,12 +132,12 @@ structs:
       seek: "{_offset}"
       seek_restore: true
       padding: true
-      description: "次の要素の識別子（作業用。省略できる版の有無を見る）"
+      description: "次の要素の識別子（作業用。省略できるバージョンの有無を見る）"
     - name: version
       type: struct
       struct: explicit_version
       if: "{next_tag1 == 0xA0}"
-      description: "版（[0] EXPLICIT。省略時は v1）"
+      description: "バージョン（[0] EXPLICIT。省略時は v1）"
     - name: serial_number
       type: struct
       struct: der_tlv
@@ -207,12 +207,12 @@ structs:
     - name: version_integer
       type: struct
       struct: der_tlv
-      description: "版の INTEGER（0 = v1、1 = v2、2 = v3）"
+      description: "バージョンの INTEGER（0 = v1、1 = v2、2 = v3）"
     - name: version
       type: virtual
       value: "{version_integer.content.int_value}"
       enum: x509_version
-      description: "版"
+      description: "バージョン"
 
   subject_public_key_info:
     - name: header
@@ -298,7 +298,7 @@ structs:
     - name: extn_value
       type: struct
       struct: der_tlv
-      description: "拡張の値（OCTET STRING の中身の DER）"
+      description: "拡張の値（OCTET STRING の内容の DER）"
 
   # ================= DER の汎用の TLV =================
   der_header:
@@ -313,7 +313,7 @@ structs:
           description: "クラス"
         - name: constructed
           bits: "5"
-          description: "構造型か（中身が TLV の並び）"
+          description: "構造型か（内容が TLV の並び）"
         - name: tag_number
           bits: "4:0"
           description: "タグの番号（31 はタグの番号が後ろに続く形。未対応）"
@@ -344,7 +344,7 @@ structs:
     - name: der_length
       type: virtual
       value: "{length_first < 0x80 ? length_first : (length_first == 0x81 ? length1 : (length_first == 0x82 ? length2 : (length_first == 0x83 ? length3_value : (length_first == 0x84 ? length4 : 0))))}"
-      description: "中身のバイト数"
+      description: "内容のバイト数"
 
   # 入れ子の TLV の値が親の値を上書きしないように、独自の変数のスコープを持たせる
   der_tlv:
@@ -389,7 +389,7 @@ structs:
           "1000": der_constructed
           "2000": der_ascii
         default: der_octet_string
-        description: "中身"
+        description: "内容"
 
   der_constructed:
     - name: items
@@ -438,7 +438,7 @@ structs:
       type: bytes
       size: remaining
       if: "{remaining > 0}"
-      description: "整数のバイト列（2 の補数のビッグエンディアン。先頭の 0x00 は正の数の印）"
+      description: "整数のバイト列（2 の補数のビッグエンディアン。先頭の 0x00 は正の数であることを示すバイト）"
 
   der_bit_string:
     - name: unused_bits

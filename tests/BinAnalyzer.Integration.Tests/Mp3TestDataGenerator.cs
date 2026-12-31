@@ -72,7 +72,7 @@ public static class Mp3TestDataGenerator
 
     /// <summary>
     /// ID3v2.4 + MPEG-1 Layer III（128 kbps・44.1 kHz・モノラル）+ ID3v1.1 の MP3（REQ-188）。ID3v2.4 には TIT2（UTF-8 "タイトル"）・
-    /// TPE1（BOM 付き UTF-16 "Artist"）・200 バイトの TXXX（シンクセーフ整数の大きさ）と 16 バイトの詰め物、最初のフレームに Info ヘッダ、
+    /// TPE1（BOM 付き UTF-16 "Artist"）・200 バイトの TXXX（シンクセーフ整数の大きさ）と 16 バイトのパディング、最初のフレームに Info ヘッダ、
     /// 続いて 417 バイトのフレーム 2 個、末尾に ID3v1.1（"V1Title"、トラック 7、ジャンル 17）。
     /// </summary>
     public static byte[] CreateMp3WithTags()

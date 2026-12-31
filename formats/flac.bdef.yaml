@@ -1,6 +1,6 @@
 # FLAC 音声（.flac）
 # 仕様: RFC 9639 Free Lossless Audio Codec (FLAC)（2024-12） https://www.rfc-editor.org/rfc/rfc9639
-# 構造: 'fLaC' → メタデータブロック（最終フラグ 1 ビット + 種類 7 ビット + 長さ 24 ビット + 中身）の並び（最終フラグが 1 のブロックまで）
+# 構造: 'fLaC' → メタデータブロック（最終フラグ 1 ビット + 種類 7 ビット + 長さ 24 ビット + 内容）の並び（最終フラグが 1 のブロックまで）
 #   → 音声フレームの並び。メタデータブロックは種類で switch する。VORBIS_COMMENT の中だけリトルエンディアン。
 #   音声フレームは長さを持たない（次のフレームの同期コードまで）ため、最初のフレームのヘッダだけ分解し、フレームの並びは 1 つのバイト列として読む。
 # 対応していないもの: 音声フレームの分割とサブフレーム（ビット単位の符号化）の分解、フレームの CRC-8 / CRC-16 の検証、
@@ -16,7 +16,7 @@ enums:
       description: "ストリームの基本情報（必ず最初）"
     - value: 1
       label: PADDING
-      description: "詰め物（後からメタデータを書き足すための空き）"
+      description: "パディング（後からメタデータを追記するための空き）"
     - value: 2
       label: APPLICATION
       description: "アプリケーション固有のデータ"
@@ -175,7 +175,7 @@ structs:
           description: "ブロックの種類（7〜126 は予約）"
         - name: length
           bits: "23:0"
-          description: "中身のバイト数"
+          description: "内容のバイト数"
     - name: data
       type: switch
       size: "{length}"
@@ -189,7 +189,7 @@ structs:
         "5": cuesheet_block
         "6": picture_block
       default: raw_data
-      description: "ブロックの中身（種類で振り分ける）"
+      description: "ブロックの内容（種類で振り分ける）"
 
   streaminfo:
     - name: min_block_size
@@ -244,7 +244,7 @@ structs:
       type: bytes
       size: remaining
       padding: true
-      description: "詰め物（0）"
+      description: "パディング（0）"
 
   application_block:
     - name: app_id
@@ -266,7 +266,7 @@ structs:
   seekpoint:
     - name: sample_number
       type: uint64
-      description: "対象のフレームの先頭のサンプル番号（0xFFFFFFFFFFFFFFFF = 空きの印）"
+      description: "対象のフレームの先頭のサンプル番号（0xFFFFFFFFFFFFFFFF = 空きのマーカー）"
     - name: offset
       type: uint64
       description: "対象のフレームの位置（最初の音声フレームの先頭からのバイト数）"

@@ -20,7 +20,7 @@
       "type": "uint32",
       "offset": 4,
       "size": 4,
-      "description": "\u30D8\u30C3\u30C0\u306E\u4E2D\u8EAB\u306E\u30D0\u30A4\u30C8\u6570\uFF086\u3002\u5C06\u6765\u306E\u62E1\u5F35\u3067\u5927\u304D\u304F\u306A\u308A\u3046\u308B\uFF09",
+      "description": "\u30D8\u30C3\u30C0\u306E\u5185\u5BB9\u306E\u30D0\u30A4\u30C8\u6570\uFF086\u3002\u5C06\u6765\u306E\u62E1\u5F35\u3067\u5927\u304D\u304F\u306A\u308A\u3046\u308B\uFF09",
       "_validation": {
         "passed": true,
         "expression": "{header_length \u003E= 6}"
@@ -110,7 +110,7 @@
               "type": "uint32",
               "offset": 18,
               "size": 4,
-              "description": "\u4E2D\u8EAB\u306E\u30D0\u30A4\u30C8\u6570",
+              "description": "\u5185\u5BB9\u306E\u30D0\u30A4\u30C8\u6570",
               "name": "length",
               "value": 4,
               "hex": "0x4"
@@ -231,7 +231,7 @@
                                   "type": "bytes",
                                   "offset": 26,
                                   "size": 0,
-                                  "description": "\u5206\u89E3\u3057\u306A\u3044\u30C7\u30FC\u30BF\uFF08\u672A\u77E5\u306E\u30C1\u30E3\u30F3\u30AF\u306E\u4E2D\u8EAB\u30FB\u672A\u77E5\u306E\u30A4\u30D9\u30F3\u30C8\u306E\u6B8B\u308A\uFF09",
+                                  "description": "\u5206\u89E3\u3057\u306A\u3044\u30C7\u30FC\u30BF\uFF08\u672A\u77E5\u306E\u30C1\u30E3\u30F3\u30AF\u306E\u5185\u5BB9\u30FB\u672A\u77E5\u306E\u30A4\u30D9\u30F3\u30C8\u306E\u6B8B\u308A\uFF09",
                                   "name": "data",
                                   "hex": ""
                                 }

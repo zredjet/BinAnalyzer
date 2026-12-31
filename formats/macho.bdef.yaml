@@ -1,13 +1,13 @@
 # Mach-O（macOS / iOS の実行ファイル・動的ライブラリ・オブジェクトファイル・バンドル。ユニバーサルバイナリを含む）
 # 仕様: Apple の XNU / cctools の公開ヘッダ（mach-o/loader.h・mach-o/fat.h・mach-o/nlist.h、macOS 26 SDK）と
-#   コード署名の構造（xnu の osfmk/kern/cs_blobs.h）。Apple の公式文書「OS X ABI Mach-O File Format Reference」は更新が止まっているため、ヘッダの定義を正とした
+#   コード署名の構造（xnu の osfmk/kern/cs_blobs.h）。Apple の公式文書「OS X ABI Mach-O File Format Reference」は更新が止まっているため、ヘッダの定義を正しいとした
 # 構造: 先頭 4 バイトのマジックで switch する。ユニバーサルバイナリ（fat。ビッグエンディアン）は fat_arch の表から各スライスへ seek し、
 #   スライスの中を 1 つの Mach-O として読む（スライス内の位置はスライスの先頭 slice_offset からの相対）。
 #   Mach-O はマジックでエンディアン（MH_CIGAM ならビッグ）と 32 / 64 ビットを決め、ヘッダ → ロードコマンド（cmd で switch）を読む。
 #   LC_SYMTAB のシンボル表と LC_CODE_SIGNATURE のコード署名（SuperBlob。ビッグエンディアン）は、ロードコマンドを読んだ後に
 #   値の昇格で得た位置へ seek して読む（シンボル名は文字列表から引く）。
-# 対応していないもの: セクションの中身、再配置・間接シンボル表・dyld の情報（rebase / bind / export trie / chained fixups）の中身、
-#   LC_THREAD のレジスタの状態の分解、要件（Requirements）と CMS の署名の中身、CodeDirectory のハッシュの一覧の検証、
+# 対応していないもの: セクションの内容、再配置・間接シンボル表・dyld の情報（rebase / bind / export trie / chained fixups）の内容、
+#   LC_THREAD のレジスタの状態の分解、要件（Requirements）と CMS の署名の内容、CodeDirectory のハッシュの一覧の検証、
 #   dyld の共有キャッシュ、アーカイブ（.a）
 name: Mach-O
 endianness: little
@@ -233,10 +233,10 @@ enums:
       description: "上位の動的ライブラリの読み込み（循環を許す）"
     - value: 0x24
       label: LC_VERSION_MIN_MACOSX
-      description: "対象の macOS の最低の版"
+      description: "対象の macOS の最低のバージョン"
     - value: 0x25
       label: LC_VERSION_MIN_IPHONEOS
-      description: "対象の iOS の最低の版"
+      description: "対象の iOS の最低のバージョン"
     - value: 0x26
       label: LC_FUNCTION_STARTS
       description: "関数の先頭アドレスの表の位置"
@@ -251,7 +251,7 @@ enums:
       description: "コードの中のデータの表の位置"
     - value: 0x2A
       label: LC_SOURCE_VERSION
-      description: "ソースの版"
+      description: "ソースのバージョン"
     - value: 0x2B
       label: LC_DYLIB_CODE_SIGN_DRS
       description: "リンクした動的ライブラリのコード署名の要件"
@@ -266,16 +266,16 @@ enums:
       description: "リンカの最適化のヒントの位置"
     - value: 0x2F
       label: LC_VERSION_MIN_TVOS
-      description: "対象の tvOS の最低の版"
+      description: "対象の tvOS の最低のバージョン"
     - value: 0x30
       label: LC_VERSION_MIN_WATCHOS
-      description: "対象の watchOS の最低の版"
+      description: "対象の watchOS の最低のバージョン"
     - value: 0x31
       label: LC_NOTE
       description: "任意のデータ（コアダンプの情報など）"
     - value: 0x32
       label: LC_BUILD_VERSION
-      description: "対象のプラットフォーム・OS の最低の版・SDK・ビルドツール"
+      description: "対象のプラットフォーム・OS の最低のバージョン・SDK・ビルドツール"
     - value: 0x80000033
       label: LC_DYLD_EXPORTS_TRIE
       description: "エクスポートの trie の位置"
@@ -676,7 +676,7 @@ structs:
         type: struct
         struct: fat_arch
         repeat_count: "{nfat_arch}"
-        description: "スライスの表（20 バイトずつ）と各スライスの中身"
+        description: "スライスの表（20 バイトずつ）と各スライスの内容"
 
   fat_arch:
     - name: cputype
@@ -713,7 +713,7 @@ structs:
         type: struct
         struct: fat_arch64
         repeat_count: "{nfat_arch}"
-        description: "スライスの表（32 バイトずつ）と各スライスの中身"
+        description: "スライスの表（32 バイトずつ）と各スライスの内容"
 
   fat_arch64:
     - name: cputype
@@ -779,7 +779,7 @@ structs:
         description: "CPU の種類（上位 8 ビットは ABI のフラグ。0x01 = 64 ビット、0x02 = 64 ビットで 32 ビットポインタ）"
       - name: cpusubtype
         type: uint32
-        description: "CPU の細分（下位 24 ビット）と機能のビット（上位 8 ビット。arm64e のポインタ認証の版など）"
+        description: "CPU の細分（下位 24 ビット）と機能のビット（上位 8 ビット。arm64e のポインタ認証のバージョンなど）"
       - name: cpu_subtype_value
         type: virtual
         value: "{cpusubtype & 0x00FFFFFF}"
@@ -1148,18 +1148,18 @@ structs:
       description: "ライブラリの作成日時（通常 2 などの固定値）"
     - name: current_version
       type: uint32
-      description: "ライブラリの現在の版（上位 16 ビット.次の 8 ビット.下位 8 ビット）"
+      description: "ライブラリの現在のバージョン（上位 16 ビット.次の 8 ビット.下位 8 ビット）"
     - name: current_version_text
       type: virtual
       value: "{concat(current_version >> 16, '.', (current_version >> 8) & 0xFF, '.', current_version & 0xFF)}"
-      description: "現在の版（X.Y.Z）"
+      description: "現在のバージョン（X.Y.Z）"
     - name: compatibility_version
       type: uint32
-      description: "互換性のある最も古い版（current_version と同じ表し方）"
+      description: "互換性のある最も古いバージョン（current_version と同じ表し方）"
     - name: compatibility_version_text
       type: virtual
       value: "{concat(compatibility_version >> 16, '.', (compatibility_version >> 8) & 0xFF, '.', compatibility_version & 0xFF)}"
-      description: "互換性のある版（X.Y.Z）"
+      description: "互換性のあるバージョン（X.Y.Z）"
     - name: name_padding_before
       type: bytes
       size: "{name_offset - 24}"
@@ -1174,7 +1174,7 @@ structs:
       size: remaining
       if: "{remaining > 0}"
       padding: true
-      description: "ロードコマンドを 8 バイトの倍数にそろえる詰め物（0）"
+      description: "ロードコマンドを 8 バイトの倍数にそろえるパディング（0）"
 
   lc_str_body:
     - name: name_offset
@@ -1194,7 +1194,7 @@ structs:
       size: remaining
       if: "{remaining > 0}"
       padding: true
-      description: "ロードコマンドを 8 バイトの倍数にそろえる詰め物（0）"
+      description: "ロードコマンドを 8 バイトの倍数にそろえるパディング（0）"
 
   uuid_body:
     - name: uuid
@@ -1253,14 +1253,14 @@ structs:
   version_min_body:
     - name: version
       type: uint32
-      description: "対象の OS の最低の版（上位 16 ビット.次の 8 ビット.下位 8 ビット）"
+      description: "対象の OS の最低のバージョン（上位 16 ビット.次の 8 ビット.下位 8 ビット）"
     - name: version_text
       type: virtual
       value: "{concat(version >> 16, '.', (version >> 8) & 0xFF, '.', version & 0xFF)}"
-      description: "対象の OS の最低の版（X.Y.Z）"
+      description: "対象の OS の最低のバージョン（X.Y.Z）"
     - name: sdk
       type: uint32
-      description: "ビルドに使った SDK の版（version と同じ表し方）"
+      description: "ビルドに使った SDK のバージョン（version と同じ表し方）"
 
   build_version_body:
     - name: platform
@@ -1269,18 +1269,18 @@ structs:
       description: "対象のプラットフォーム"
     - name: minos
       type: uint32
-      description: "対象の OS の最低の版（上位 16 ビット.次の 8 ビット.下位 8 ビット）"
+      description: "対象の OS の最低のバージョン（上位 16 ビット.次の 8 ビット.下位 8 ビット）"
     - name: minos_text
       type: virtual
       value: "{concat(minos >> 16, '.', (minos >> 8) & 0xFF, '.', minos & 0xFF)}"
-      description: "対象の OS の最低の版（X.Y.Z）"
+      description: "対象の OS の最低のバージョン（X.Y.Z）"
     - name: sdk
       type: uint32
-      description: "ビルドに使った SDK の版（minos と同じ表し方）"
+      description: "ビルドに使った SDK のバージョン（minos と同じ表し方）"
     - name: sdk_text
       type: virtual
       value: "{concat(sdk >> 16, '.', (sdk >> 8) & 0xFF, '.', sdk & 0xFF)}"
-      description: "SDK の版（X.Y.Z）"
+      description: "SDK のバージョン（X.Y.Z）"
     - name: ntools
       type: uint32
       description: "ビルドツールの数"
@@ -1288,7 +1288,7 @@ structs:
       type: struct
       struct: build_tool_entry
       repeat_count: "{ntools}"
-      description: "ビルドツールと版"
+      description: "ビルドツールとバージョン"
 
   build_tool_entry:
     - name: tool
@@ -1297,16 +1297,16 @@ structs:
       description: "ビルドツールの種類"
     - name: version
       type: uint32
-      description: "ツールの版（上位 16 ビット.次の 8 ビット.下位 8 ビット）"
+      description: "ツールのバージョン（上位 16 ビット.次の 8 ビット.下位 8 ビット）"
 
   source_version_body:
     - name: version
       type: uint64
-      description: "ソースの版（A.B.C.D.E を 24.10.10.10.10 ビットに詰めた値）"
+      description: "ソースのバージョン（A.B.C.D.E を 24.10.10.10.10 ビットに詰めた値）"
     - name: version_text
       type: virtual
       value: "{concat(version >> 40, '.', (version >> 30) & 0x3FF, '.', (version >> 20) & 0x3FF, '.', (version >> 10) & 0x3FF, '.', version & 0x3FF)}"
-      description: "ソースの版（A.B.C.D.E）"
+      description: "ソースのバージョン（A.B.C.D.E）"
 
   main_body:
     - name: entryoff
@@ -1339,7 +1339,7 @@ structs:
       description: "暗号化の方式（0 = 暗号化されていない）"
     - name: pad
       type: uint32
-      description: "8 バイト境界にそろえる詰め物（0）"
+      description: "8 バイト境界にそろえるパディング（0）"
 
   linker_option_body:
     - name: count
@@ -1354,7 +1354,7 @@ structs:
       size: remaining
       if: "{remaining > 0}"
       padding: true
-      description: "ロードコマンドを 8 バイトの倍数にそろえる詰め物（0）"
+      description: "ロードコマンドを 8 バイトの倍数にそろえるパディング（0）"
 
   note_body:
     - name: data_owner
@@ -1389,7 +1389,7 @@ structs:
       size: remaining
       if: "{remaining > 0}"
       padding: true
-      description: "ロードコマンドを 8 バイトの倍数にそろえる詰め物（0）"
+      description: "ロードコマンドを 8 バイトの倍数にそろえるパディング（0）"
 
   # ===== シンボル表 =====
   symbol_table_64:
@@ -1538,7 +1538,7 @@ structs:
   code_directory:
     - name: version
       type: uint32
-      description: "CodeDirectory の版（0x20400 以上で実行セグメントの情報がある）"
+      description: "CodeDirectory のバージョン（0x20400 以上で実行セグメントの情報がある）"
     - name: flags
       type: uint32
       description: "署名のフラグ（0x2 = adhoc、0x10000 = runtime（Hardened Runtime）、0x20000 = linker-signed など）"
@@ -1576,11 +1576,11 @@ structs:
     - name: scatter_offset
       type: uint32
       if: "{version >= 0x20100}"
-      description: "散在したページの表の位置（0 なら無し。版 0x20100 以降）"
+      description: "散在したページの表の位置（0 なら無し。バージョン 0x20100 以降）"
     - name: team_offset
       type: uint32
       if: "{version >= 0x20200}"
-      description: "チーム ID の文字列の位置（0 なら無し。版 0x20200 以降）"
+      description: "チーム ID の文字列の位置（0 なら無し。バージョン 0x20200 以降）"
     - name: spare3
       type: uint32
       if: "{version >= 0x20300}"
@@ -1588,11 +1588,11 @@ structs:
     - name: code_limit_64
       type: uint64
       if: "{version >= 0x20300}"
-      description: "4 GiB を超える署名の範囲（0 なら code_limit を使う。版 0x20300 以降）"
+      description: "4 GiB を超える署名の範囲（0 なら code_limit を使う。バージョン 0x20300 以降）"
     - name: exec_seg_base
       type: uint64
       if: "{version >= 0x20400}"
-      description: "実行セグメントの位置（版 0x20400 以降）"
+      description: "実行セグメントの位置（バージョン 0x20400 以降）"
     - name: exec_seg_limit
       type: uint64
       if: "{version >= 0x20400}"

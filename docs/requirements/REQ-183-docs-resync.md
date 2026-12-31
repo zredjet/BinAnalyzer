@@ -78,7 +78,7 @@
 ### 変更しないもの（スコープ外）
 
 - `YamlFormatLoader` の未知キーの扱い（無視 → 警告またはエラー）。設計判断を伴うため別要望とする（候補: 「DSL 未知キーの検出」）。本要望では文書側の誤記のみ直す
-- dsl-reference.md / cli-usage.md に検証コードの全件表を新設すること。全件の一覧は既存の parser-design.md の一覧を正とし、他の文書はそこを参照する
+- dsl-reference.md / cli-usage.md に検証コードの全件表を新設すること。全件の一覧は既存の parser-design.md の一覧を正式な定義とし、他の文書はそこを参照する
 - 検証コードのカタログ（コード・重大度・説明の定数表）を Core に新設すること（代替案を参照）
 - 文書の構成変更・翻訳・文体統一
 - CLAUDE.md のプロジェクト構成の検査（現状は一致している）
@@ -121,7 +121,7 @@
 
 ### 設計方針
 
-- **照合の単位は「文書の抜き出し」と「実装の集合」の 2 つの純関数に分ける。** 各検査は `(文書テキスト, 実装側の集合) → 不一致メッセージのリスト` の純関数（テスト内の `DocConsistency` 静的クラス）にする。実ファイルに対する `[Fact]` は「リストが空」を確かめ、受入条件 5 の「壊したら落ちる」は同じ関数に書き換えた入力（ファイル名を 1 つ足す、アルゴリズム名を 1 つ足す等）を渡して「リストが空でない」ことで確かめる。リポジトリのファイルを書き換えずに再現できる
+- **照合の単位は「文書の抜き出し」と「実装の集合」の 2 つの純関数に分ける。** 各検査は `(文書テキスト, 実装側の集合) → 不一致メッセージのリスト` の純関数（テスト内の `DocConsistency` 静的クラス）にする。実ファイルに対する `[Fact]` は「リストが空」を確認し、受入条件 5 の「壊したら落ちる」は同じ関数に書き換えた入力（ファイル名を 1 つ追加する、アルゴリズム名を 1 つ追加する等）を渡して「リストが空でない」ことで確認する。リポジトリのファイルを書き換えずに再現できる
 - **文書側の範囲は HTML コメントのマーカーで示す。** `<!-- doc-sync: <名前> -->` 〜 `<!-- /doc-sync -->` で囲んだ範囲だけを読む。GitHub のレンダリングには出ない。見出しを正規表現で探す方式と比べ、「この表はテストで照合されている」ことが文書の編集者に見え、マーカーが無い・閉じていないときは「マーカー `checksum-algorithms` が見つからない」と明確に落とせる。範囲内の書式は下表の規則に固定する
 
   | マーカー | 文書 | 範囲内の抜き出し規則 | 照合先（実装） |
@@ -135,16 +135,16 @@
   | `resync-marker-example` | dsl-reference.md | 範囲内の最初の ```` ```yaml ```` ブロック | `YamlFormatLoader.LoadFromString` でロードしデコード |
 
 - **README のフォーマット名は表示名のまま照合する。** 「Java Class」「Mach-O」「X.509」のような表示名は読みやすさのために残し、小文字化して英数字以外を除いた形（`javaclass` / `macho` / `x509`）でファイル名と比べる。これで合わないのは MessagePack（`msgpack`）だけなので、テスト内に別名表を 1 行置く
-- **検証コードは parser-design.md の一覧 1 箇所を正とする。** 範囲表記は欠番（VAL012 / VAL016）も、1xx 番台のエラー（VAL114 / VAL115）も表せない。architecture.md / cli-usage.md は範囲をやめて「コード一覧は parser-design.md を参照」にし、既存の一覧（唯一の全件に近い一覧）を全コードに更新して照合対象にする。加えて、README / docs/*.md（`docs/requirements/` を除く）に現れる `VALnnn` はすべて実装に存在すること、`VALnnn〜VALnnn` の範囲表記が無いことを文書全体で検査する（dsl-reference.md の節ごとの言及や VAL017 / VAL117 の表で、存在しないコードを書いた場合も拾える）
-- **検証コードの実装側はソースを読む。** `FormatValidator` はコードを文字列リテラルで `Error("VAL001", …)` / `Warning("VAL101", …)` に渡している（44 箇所の `Error(` / `Warning(` のうち 42 が呼び出し、2 が定義）。テストは `src/BinAnalyzer.Core/Validation/FormatValidator.cs` を読んで `\b(Error|Warning)\("(VAL\d{3})"` を集める。書き方が変わって抜き出しが漏れるのを防ぐため、「`Error(` / `Warning(` の出現数 = リテラル付き呼び出し数 + 定義 2」と「同じコードが両方の重大度に出ない」も確かめる
+- **検証コードは parser-design.md の一覧 1 箇所を正式な定義とする。** 範囲表記は欠番（VAL012 / VAL016）も、1xx 番台のエラー（VAL114 / VAL115）も表せない。architecture.md / cli-usage.md は範囲をやめて「コード一覧は parser-design.md を参照」にし、既存の一覧（唯一の全件に近い一覧）を全コードに更新して照合対象にする。加えて、README / docs/*.md（`docs/requirements/` を除く）に現れる `VALnnn` はすべて実装に存在すること、`VALnnn〜VALnnn` の範囲表記が無いことを文書全体で検査する（dsl-reference.md の節ごとの言及や VAL017 / VAL117 の表で、存在しないコードを書いた場合も検出できる）
+- **検証コードの実装側はソースを読む。** `FormatValidator` はコードを文字列リテラルで `Error("VAL001", …)` / `Warning("VAL101", …)` に渡している（44 箇所の `Error(` / `Warning(` のうち 42 が呼び出し、2 が定義）。テストは `src/BinAnalyzer.Core/Validation/FormatValidator.cs` を読んで `\b(Error|Warning)\("(VAL\d{3})"` を集める。書き方が変わって抜き出しが漏れるのを防ぐため、「`Error(` / `Warning(` の出現数 = リテラル付き呼び出し数 + 定義 2」と「同じコードが両方の重大度に出ない」も確認する
 - **YAML 例の未知キーはキー集合を反射で得て汎用走査する。** README / docs/*.md の ```` ```yaml ```` ブロックを YamlDotNet の `YamlStream`（表現モデル）で読み、ノードを再帰的に走査して、`name` とスカラーの `type` を両方持つマッピングをフィールド定義とみなしてキーを `YamlFieldModel` の `[YamlMember(Alias)]` 集合と比べる。その `checksum:` の値は `YamlChecksumModel`、`structs:` の各値（マッピングの場合）は `YamlStructModel` と比べる。bitfield のエントリ（`bits`）・flags のフィールド（`bit`）は `type` を持たないので対象外になる。試作（2026-09-24）では dsl-reference.md の 91 ブロック・parser-design.md の 3 ブロックがすべてパースでき、検出は resync_marker の `expect` 1 件だけだった（`formats/` の全定義にも同じ走査をかけて 0 件）
-- **resync_marker の例は単体でロードできる形にする。** `name` / `endianness: big` / `root: midi_track` を足し、`magic` を `type: bytes` / `size: "4"` / `expected: [0x4D, 0x54, 0x72, 0x6B]` にする（`formats/midi.bdef.yaml` の `mtrk` と同形）。テストはマーカー範囲の YAML をそのままロードし、`MTrk` + 長さ 3 + 3 バイトのデータをデコードして `magic` の `ValidationPassed == true`、YAML の `0x6B` を `0x6C` に置き換えたものでは `false` を確かめる（受入条件 4）
+- **resync_marker の例は単体でロードできる形にする。** `name` / `endianness: big` / `root: midi_track` を追加し、`magic` を `type: bytes` / `size: "4"` / `expected: [0x4D, 0x54, 0x72, 0x6B]` にする（`formats/midi.bdef.yaml` の `mtrk` と同形）。テストはマーカー範囲の YAML をそのままロードし、`MTrk` + 長さ 3 + 3 バイトのデータをデコードして `magic` の `ValidationPassed == true`、YAML の `0x6B` を `0x6C` に置き換えたものでは `false` を確認する（受入条件 4）
 - **圧縮型の判定を Core に 1 つ置く。** 「どの `FieldType` が圧縮か」は Engine のディスパッチ・Validator のサイズ必須判定・Dot / Mermaid の `(圧縮)` 表示に 4 回書かれている。テストが照合する実装をこの 1 箇所にするため `FieldTypeCategories.IsCompressed` を追加し、4 箇所を置き換える。Engine のディスパッチもこれを使うので、判定に型を足し忘れればデコード自体が動かず既存テストで気づく
 - **README の本文に件数を書かない。** チェックサム・圧縮の記述は種類名を挙げるにとどめ「計 17 種」のような数は書かない（照合対象でない数はまたずれる）。件数を書くのは照合しているフォーマット一覧だけにする
 
 ### モデル変更
 
-- `ChecksumAlgorithms`（Core）: private の `HashSet<string> IntegerAlgorithms` / `HashAlgorithms` を `public static IReadOnlySet<string> IntegerAlgorithms { get; }` / `HashAlgorithms { get; }` にする（中身・比較子は同じ）。`IsIntegerAlgorithm` / `IsHashAlgorithm` / `IsKnown` はそのまま
+- `ChecksumAlgorithms`（Core）: private の `HashSet<string> IntegerAlgorithms` / `HashAlgorithms` を `public static IReadOnlySet<string> IntegerAlgorithms { get; }` / `HashAlgorithms { get; }` にする（内容・比較子は同じ）。`IsIntegerAlgorithm` / `IsHashAlgorithm` / `IsKnown` はそのまま
 - `FieldTypeCategories`（Core/Models、新規）: `public static bool IsCompressed(FieldType type)`（Zlib / Deflate / Gzip / Bzip2 / Lzma / Zstd / Lz4）
 - 置き換え箇所: `BinaryDecoder.DecodeSingleField` の圧縮アーム（`var t when FieldTypeCategories.IsCompressed(t) =>`）、`FormatValidator` のサイズ必須型の条件、`DotSchemaFormatter.IsCompression` / `MermaidSchemaFormatter.IsCompression`（削除）。`BinaryDecoder` 689 行付近の「BCL で展開する 3 種」の判定は意味が違うので残す
 
@@ -168,7 +168,7 @@
 - YAML コードブロックはすべてパースできる必要がある。意図的に不正な例を載せる場合は ```` ```text ```` 等の別のフェンスにする
 - `name` + `type` を持つマッピングをフィールドとみなす判定は、将来 `type` を持つ別種の定義（例: flags に型指定）が入ると誤検出する。その時点で走査の文脈（親キー）を見るようにする
 - 検証コードのソース走査は `Error("VALnnn"` の書き方に依存する。書き方が変わった場合は出現数のガードで落ちるので、その時点でカタログ案に移る
-- 依存関係図は「直接参照」を書く規則にするため、Gui / Web の行に Core を足す（現状は推移的に得られる Core を省いている）
+- 依存関係図は「直接参照」を書く規則にするため、Gui / Web の行に Core を追加する（現状は推移的に得られる Core を省いている）
 
 ---
 
@@ -178,7 +178,7 @@
 
 ### 実装中の設計変更
 
-- **`compression-types` の抜き出し規則。** 段落を分けずにマーカーで囲めるよう、「範囲内のバッククォート全部」から「範囲内の最初の `（…）` の中のバッククォート」に変えた（同じ段落の `` `struct` `` を拾わないため）。設計メモの表も更新済み
+- **`compression-types` の抜き出し規則。** 段落を分けずにマーカーで囲めるよう、「範囲内のバッククォート全部」から「範囲内の最初の `（…）` の中のバッククォート」に変えた（同じ段落の `` `struct` `` を検出しないため）。設計メモの表も更新済み
 - **`tests/BinAnalyzer.Cli.Tests` を `BinAnalyzer.slnx` に追加した。** プロジェクト構成の照合テストで、このプロジェクトがソリューションに入っておらず、`dotnet test` でも CI でも一度も実行されていなかったことが分かった（2026-09-24、ユーザー確認のうえ追加）。追加に合わせて `PipelineTests` の入力を `.gitignore` 対象の `testdata/real/test.png` からコミット済みの `testdata/smoke/sample.png` に変えた（CI には real が無く、そのままでは失敗する）。Debug の成果物と `testdata/real` を消し、CI と同じ `--no-build --configuration Release` で 28 件の通過を確認した。CI のテスト時間は約 50 秒延びる
 - **parser-design.md の VAL104 の説明を実装に合わせた。** 「ascii型以外」→「ascii型・整数型以外」（`FormatValidator` は整数型も許す）
 - **欠番の注記はコード表記を使わない。** 「VAL012 / VAL016 は欠番」と書くと「文書中の VALnnn は実装に存在する」検査に掛かるため、「012 番と 016 番は欠番」とした

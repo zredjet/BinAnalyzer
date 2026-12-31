@@ -51,7 +51,7 @@ public class Mp3ParsingTests
 
         ((DecodedInteger)Child(id3, "version_major")).Value.Should().Be(4);
         var frames = ((DecodedArray)Child(Child(Child(id3, "body"), "frames"), "frames")).Elements;
-        frames.Should().HaveCount(4); // TIT2, TPE1, TXXX, 詰め物
+        frames.Should().HaveCount(4); // TIT2, TPE1, TXXX, パディング
 
         ((DecodedString)Child(frames[0], "frame_id")).Value.Should().Be("TIT2");
         var title = Child(frames[0], "body");

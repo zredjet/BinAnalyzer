@@ -2,13 +2,13 @@
 # 仕様: pcap は draft-ietf-opsawg-pcap-05（2025）、pcapng は draft-ietf-opsawg-pcapng-04（2025）、リンク層の種類は draft-ietf-opsawg-pcaplinktype / tcpdump.org の LINKTYPE_ 一覧。
 #   中のプロトコルは IEEE 802.3・802.1Q（VLAN）、RFC 826（ARP）、RFC 791（IPv4）、RFC 8200（IPv6）、RFC 9293（TCP）、RFC 768（UDP）、RFC 792 / 4443（ICMP / ICMPv6）、UDP の 53 / 5353 / 5355 番の DNS / mDNS / LLMNR は formats/dns.bdef.yaml（RFC 1035・6762・4795）をインポートして読む。
 #   tcpdump 4.99（libpcap 1.10）が読める・出力したファイルで照合した
-# 構造: pcap はファイルヘッダ（マジック・版・スナップ長・リンク層の種類）→ パケット（時刻・キャプチャした長さ・元の長さ + データ）の並び。
+# 構造: pcap はファイルヘッダ（マジック・バージョン・スナップ長・リンク層の種類）→ パケット（時刻・キャプチャした長さ・元の長さ + データ）の並び。
 #   マジックでバイト順（0xA1B2C3D4 / 0xD4C3B2A1）と時刻の単位（マイクロ秒 / ナノ秒の 0xA1B23C4D）が決まる。
-#   pcapng はブロック（種類 + 長さ + 中身 + 長さ）の並びで、セクションヘッダ（SHB）のバイト順の印でバイト順が決まり、インタフェースの記述（IDB）がリンク層の種類を持つ
+#   pcapng はブロック（種類 + 長さ + 内容 + 長さ）の並びで、セクションヘッダ（SHB）のバイト順のマーカーでバイト順が決まり、インタフェースの記述（IDB）がリンク層の種類を持つ
 # 対応していないもの: TCP・UDP・ICMPv6 のチェックサムの検証（擬似ヘッダを含む。IPv4 のヘッダと ICMP のチェックサムは検証する）、IP のフラグメントの再組み立て・TCP のストリームの再構成、
 #   DNS 以外のアプリケーション層（HTTP・TLS・DHCP など。ペイロードはバイト列）と TCP の上の DNS、pcapng の複数のセクションでバイト順が違うファイル（最初の SHB のバイト順で読む）、
 #   複数のインタフェースでリンク層の種類が違う pcapng（最後に読んだ IDB の種類で EPB を分解する）、
-#   pcap の LinkType の上位ビット（FCS の長さ）の分解、802.11・Bluetooth など Ethernet 以外のリンク層の中身（バイト列）、IPv4 のオプションの分解
+#   pcap の LinkType の上位ビット（FCS の長さ）の分解、802.11・Bluetooth など Ethernet 以外のリンク層の内容（バイト列）、IPv4 のオプションの分解
 name: PCAP
 endianness: little
 root: capture
@@ -31,7 +31,7 @@ enums:
       description: "PPP"
     - value: 101
       label: RAW
-      description: "IP のみ（先頭 4 ビットの版で IPv4 / IPv6）"
+      description: "IP のみ（先頭 4 ビットのバージョンで IPv4 / IPv6）"
     - value: 105
       label: IEEE802_11
       description: "IEEE 802.11 無線 LAN"
@@ -40,7 +40,7 @@ enums:
       description: "OpenBSD のループバック（ネットワークのバイト順のアドレスファミリ）"
     - value: 113
       label: LINUX_SLL
-      description: "Linux の cooked キャプチャ（版 1）"
+      description: "Linux の cooked キャプチャ（バージョン 1）"
     - value: 127
       label: IEEE802_11_RADIOTAP
       description: "IEEE 802.11 + radiotap ヘッダ"
@@ -61,7 +61,7 @@ enums:
       description: "IPv6 のみ"
     - value: 276
       label: LINUX_SLL2
-      description: "Linux の cooked キャプチャ（版 2）"
+      description: "Linux の cooked キャプチャ（バージョン 2）"
 
   ether_type:
     - value: 0x0800
@@ -153,7 +153,7 @@ enums:
       description: "オプションの終わり"
     - value: 1
       label: NOP
-      description: "詰め物"
+      description: "パディング"
     - value: 2
       label: MSS
       description: "最大セグメント長"
@@ -238,7 +238,7 @@ structs:
       seek_restore: true
       if: "{magic_be == 0x0A0D0D0A and remaining >= 12}"
       padding: true
-      description: "最初の SHB のバイト順の印（作業用。ビッグエンディアンで読んだ値）"
+      description: "最初の SHB のバイト順のマーカー（作業用。ビッグエンディアンで読んだ値）"
     - name: body
       type: switch
       switch_on: "{magic_be}"
@@ -348,7 +348,7 @@ structs:
         "5": interface_statistics_block
         "6": enhanced_packet_block
       default: raw_data
-      description: "ブロックの中身"
+      description: "ブロックの内容"
     - name: block_total_length_trailer
       type: uint32
       validate: "{block_total_length_trailer == block_total_length}"
@@ -358,7 +358,7 @@ structs:
     - name: byte_order_magic
       type: uint32
       validate: "{byte_order_magic == 0x1A2B3C4D}"
-      description: "バイト順の印（0x1A2B3C4D。逆に読めたらバイト順が逆）"
+      description: "バイト順のマーカー（0x1A2B3C4D。逆に読めたらバイト順が逆）"
     - name: major_version
       type: uint16
       description: "主版（1）"
@@ -436,7 +436,7 @@ structs:
       type: bytes
       size: "{(4 - captured_length % 4) % 4}"
       padding: true
-      description: "4 バイト境界への詰め物"
+      description: "4 バイト境界へのパディング"
     - name: options
       type: struct
       struct: pcapng_option
@@ -464,7 +464,7 @@ structs:
       type: bytes
       size: remaining
       padding: true
-      description: "4 バイト境界への詰め物"
+      description: "4 バイト境界へのパディング"
 
   name_resolution_block:
     - name: records
@@ -510,7 +510,7 @@ structs:
       type: bytes
       size: "{(4 - record_value_length % 4) % 4}"
       padding: true
-      description: "4 バイト境界への詰め物"
+      description: "4 バイト境界へのパディング"
 
   interface_statistics_block:
     - name: interface_id
@@ -549,7 +549,7 @@ structs:
       type: bytes
       size: "{(4 - option_length % 4) % 4}"
       padding: true
-      description: "4 バイト境界への詰め物"
+      description: "4 バイト境界へのパディング"
 
   # ================= リンク層 =================
   ethernet_frame:
@@ -596,7 +596,7 @@ structs:
           "0x0806": arp_packet
           "0x86DD": ip_packet
         default: raw_data
-        description: "中身（EtherType で振り分ける。IPv4 の後ろの 60 バイトに満たない分の詰め物を含む）"
+        description: "内容（EtherType で振り分ける。IPv4 の後ろの 60 バイトに満たない部分のパディングを含む）"
 
   vlan_tag:
     - name: tci
@@ -609,7 +609,7 @@ structs:
           description: "優先度（PCP）"
         - name: dei
           bits: "12"
-          description: "廃棄してよい印"
+          description: "廃棄してよいことを示すフラグ"
         - name: vlan_id
           bits: "11:0"
           description: "VLAN ID"
@@ -629,7 +629,7 @@ structs:
         "4": ip_packet
         "6": ip_packet
       default: raw_data
-      description: "中身"
+      description: "内容"
 
   loop_frame:
     - name: family
@@ -643,7 +643,7 @@ structs:
         "4": ip_packet
         "6": ip_packet
       default: raw_data
-      description: "中身"
+      description: "内容"
 
   linux_sll_frame:
     endianness: big
@@ -673,7 +673,7 @@ structs:
           "0x0806": arp_packet
           "0x86DD": ip_packet
         default: raw_data
-        description: "中身"
+        description: "内容"
 
   linux_sll2_frame:
     endianness: big
@@ -709,7 +709,7 @@ structs:
           "0x0806": arp_packet
           "0x86DD": ip_packet
         default: raw_data
-        description: "中身"
+        description: "内容"
 
   arp_packet:
     endianness: big
@@ -751,10 +751,10 @@ structs:
         type: bytes
         size: remaining
         if: "{remaining > 0}"
-        description: "Ethernet の最小長への詰め物"
+        description: "Ethernet の最小長へのパディング"
 
   # ================= IP =================
-  # IP パケット: 先頭 4 ビットの版で IPv4 と IPv6 に分ける（リンク層の種類が RAW のときも同じ）
+  # IP パケット: 先頭 4 ビットのバージョンで IPv4 と IPv6 に分ける（リンク層の種類が RAW のときも同じ）
   ip_packet:
     endianness: big
     fields:
@@ -765,7 +765,7 @@ structs:
         fields:
           - name: version
             bits: "7:4"
-            description: "IP の版（4 / 6）"
+            description: "IP のバージョン（4 / 6）"
           - name: low_nibble
             bits: "3:0"
             description: "IPv4 はヘッダ長（4 バイト単位）、IPv6 はトラフィッククラスの上位 4 ビット"
@@ -776,7 +776,7 @@ structs:
           "4": ipv4_packet
           "6": ipv6_packet
         default: raw_data
-        description: "版ごとのヘッダと中身"
+        description: "バージョンごとのヘッダと内容"
 
   ipv4_packet:
     endianness: big
@@ -866,12 +866,12 @@ structs:
           "6": tcp_segment
           "17": udp_datagram
         default: raw_data
-        description: "中身（total_length で区切る。2 つ目以降のフラグメントは分解しない）"
+        description: "内容（total_length で区切る。2 つ目以降のフラグメントは分解しない）"
       - name: link_padding
         type: bytes
         size: remaining
         if: "{remaining > 0}"
-        description: "IP パケットの後ろの詰め物（Ethernet の最小長など）"
+        description: "IP パケットの後ろのパディング（Ethernet の最小長など）"
 
   ipv6_packet:
     endianness: big
@@ -934,7 +934,7 @@ structs:
         type: bytes
         size: remaining
         if: "{remaining > 0}"
-        description: "IP パケットの後ろの詰め物"
+        description: "IP パケットの後ろのパディング"
 
   ipv6_payload:
     - name: extension_headers
@@ -1081,7 +1081,7 @@ structs:
       size: remaining
       if: "{kind == 0}"
       padding: true
-      description: "EOL の後ろの詰め物"
+      description: "EOL の後ろのパディング"
 
   udp_datagram:
     endianness: big

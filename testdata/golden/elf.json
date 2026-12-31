@@ -52,7 +52,7 @@
           "type": "uint8",
           "offset": 6,
           "size": 1,
-          "description": "ELF \u306E\u7248\uFF08EV_CURRENT = 1\uFF09",
+          "description": "ELF \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\uFF08EV_CURRENT = 1\uFF09",
           "_validation": {
             "passed": true,
             "expression": "{ei_version == 1}"
@@ -78,7 +78,7 @@
           "type": "uint8",
           "offset": 8,
           "size": 1,
-          "description": "ABI \u306E\u7248\uFF08ei_osabi \u3054\u3068\u306E\u610F\u5473\u3002\u901A\u5E38 0\uFF09",
+          "description": "ABI \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\uFF08ei_osabi \u3054\u3068\u306E\u610F\u5473\u3002\u901A\u5E38 0\uFF09",
           "name": "ei_abiversion",
           "value": 0,
           "hex": "0x0"
@@ -139,7 +139,7 @@
               "type": "uint32",
               "offset": 20,
               "size": 4,
-              "description": "ELF \u306E\u7248\uFF081\uFF09",
+              "description": "ELF \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\uFF081\uFF09",
               "name": "e_version",
               "value": 1,
               "hex": "0x1"
@@ -359,7 +359,7 @@
                   "type": "uint64",
                   "offset": 104,
                   "size": 8,
-                  "description": "\u30BB\u30B0\u30E1\u30F3\u30C8\u306E\u30E1\u30E2\u30EA\u4E0A\u306E\u30D0\u30A4\u30C8\u6570\uFF08p_filesz \u3088\u308A\u5927\u304D\u3044\u5206\u306F 0 \u3067\u57CB\u3081\u308B\u3002.bss \u306A\u3069\uFF09",
+                  "description": "\u30BB\u30B0\u30E1\u30F3\u30C8\u306E\u30E1\u30E2\u30EA\u4E0A\u306E\u30D0\u30A4\u30C8\u6570\uFF08p_filesz \u3088\u308A\u5927\u304D\u3044\u90E8\u5206\u306F 0 \u3067\u57CB\u3081\u308B\u3002.bss \u306A\u3069\uFF09",
                   "name": "p_memsz",
                   "value": 120,
                   "hex": "0x78"

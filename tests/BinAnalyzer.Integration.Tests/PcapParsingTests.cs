@@ -94,7 +94,7 @@ public class PcapParsingTests
 
         var arp = packets[1].Child("data").Child("payload");
         arp.Child("operation").Label().Should().Be("request");
-        arp.Child("trailer").Size.Should().Be(18);                      // 60 バイトへの詰め物
+        arp.Child("trailer").Size.Should().Be(18);                      // 60 バイトへのパディング
 
         var vlan = packets[2].Child("data");
         vlan.Child("vlan_tags").Elements().Single().Child("tci").Bits("vlan_id").Should().Be(100);
@@ -102,7 +102,7 @@ public class PcapParsingTests
         var icmp = vlanIp.Child("body");
         icmp.Child("icmp_type").Int().Should().Be(8);
         icmp.Child("identifier").Int().Should().Be(7);
-        // IPv4 の total_length で区切り、Ethernet の最小長（60 バイト）への詰め物は中身に含めない（旧定義は TCP / UDP の中身に含めていた）
+        // IPv4 の total_length で区切り、Ethernet の最小長（60 バイト）へのパディングは内容に含めない（旧定義は TCP / UDP の内容に含めていた）
         icmp.Size.Should().Be(12);
         vlanIp.Child("link_padding").Size.Should().Be(10);
 

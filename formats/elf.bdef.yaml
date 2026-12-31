@@ -4,12 +4,12 @@
 # 構造: e_ident（16 バイト。クラスとエンディアン）→ ELF ヘッダ → プログラムヘッダ表（e_phoff）・セクションヘッダ表（e_shoff）。
 #   e_ident の ei_class で 32 / 64 ビットを switch し、ei_data から struct のエンディアンを決める。
 #   各エントリは e_phoff + 番号 × e_phentsize へ seek して読む。セクション名は .shstrtab（e_shstrndx）を先読みして引く。
-#   セクションの中身は種類で switch する（シンボル表・文字列表・再配置・動的セクション・ノート・圧縮セクション）。
+#   セクションの内容は種類で switch する（シンボル表・文字列表・再配置・動的セクション・ノート・圧縮セクション）。
 #   シンボル名・DT_NEEDED などの名前は、sh_link のセクションヘッダの sh_offset を先読みして文字列表から引く。
-# 対応していないもの: 機械語・データの中身、再配置のシンボル名と種類のラベル（アーキテクチャごとに異なる）、
+# 対応していないもの: 機械語・データの内容、再配置のシンボル名と種類のラベル（アーキテクチャごとに異なる）、
 #   e_flags とプロセッサ固有の値（0x70000000 以上の p_type / sh_type は ARM など一部のみ）、e_machine の主要な値以外のラベル、
-#   セクションの無いファイルの PT_NOTE / PT_DYNAMIC の中身（プログラムヘッダ側は PT_INTERP だけ分解する）、
-#   シンボルのバージョン（.gnu.version*）・ハッシュ表・グループ・.eh_frame の分解、コアダンプのノートの中身
+#   セクションの無いファイルの PT_NOTE / PT_DYNAMIC の内容（プログラムヘッダ側は PT_INTERP だけ分解する）、
+#   シンボルのバージョン（.gnu.version*）・ハッシュ表・グループ・.eh_frame の分解、コアダンプのノートの内容
 name: ELF
 root: elf
 
@@ -538,7 +538,7 @@ enums:
   gnu_note_type:
     - value: 1
       label: NT_GNU_ABI_TAG
-      description: "対象の OS と最低の版"
+      description: "対象の OS と最低のバージョン"
     - value: 2
       label: NT_GNU_HWCAP
       description: "ハードウェアの機能"
@@ -547,7 +547,7 @@ enums:
       description: "ビルド ID（ビルドごとに一意なハッシュ）"
     - value: 4
       label: NT_GNU_GOLD_VERSION
-      description: "gold リンカの版"
+      description: "gold リンカのバージョン"
     - value: 5
       label: NT_GNU_PROPERTY_TYPE_0
       description: "プログラムのプロパティ（CET・BTI・ISA の要件など）"
@@ -621,14 +621,14 @@ structs:
     - name: ei_version
       type: uint8
       validate: "{ei_version == 1}"
-      description: "ELF の版（EV_CURRENT = 1）"
+      description: "ELF のバージョン（EV_CURRENT = 1）"
     - name: ei_osabi
       type: uint8
       enum: ei_osabi
       description: "OS・ABI の拡張の種類"
     - name: ei_abiversion
       type: uint8
-      description: "ABI の版（ei_osabi ごとの意味。通常 0）"
+      description: "ABI のバージョン（ei_osabi ごとの意味。通常 0）"
     - name: ei_pad
       type: bytes
       size: "7"
@@ -682,7 +682,7 @@ structs:
         repeat_count: "{section_count}"
         seek: "{e_shoff + _index * e_shentsize}"
         seek_restore: true
-        description: "セクションヘッダ表（e_shoff + 番号 × e_shentsize の位置の section_count 個。リンク用のセクションとその中身）"
+        description: "セクションヘッダ表（e_shoff + 番号 × e_shentsize の位置の section_count 個。リンク用のセクションとその内容）"
 
   elf64_header:
     - name: e_type
@@ -695,7 +695,7 @@ structs:
       description: "対象のアーキテクチャ"
     - name: e_version
       type: uint32
-      description: "ELF の版（1）"
+      description: "ELF のバージョン（1）"
     - name: e_entry
       type: uint64
       description: "エントリポイントの仮想アドレス（無ければ 0）"
@@ -751,7 +751,7 @@ structs:
       description: "セグメントのファイル上のバイト数"
     - name: p_memsz
       type: uint64
-      description: "セグメントのメモリ上のバイト数（p_filesz より大きい分は 0 で埋める。.bss など）"
+      description: "セグメントのメモリ上のバイト数（p_filesz より大きい部分は 0 で埋める。.bss など）"
     - name: p_align
       type: uint64
       description: "アラインメント（p_vaddr と p_offset はこの値を法として等しい）"
@@ -785,10 +785,10 @@ structs:
       description: "実行時の仮想アドレス（メモリに置かないセクションは 0）"
     - name: sh_offset
       type: uint64
-      description: "中身のファイル上の位置"
+      description: "内容のファイル上の位置"
     - name: sh_size
       type: uint64
-      description: "中身のバイト数（SHT_NOBITS はファイル上に領域を持たない）"
+      description: "内容のバイト数（SHT_NOBITS はファイル上に領域を持たない）"
     - name: sh_link
       type: uint32
       description: "関連するセクションの番号（シンボル表なら文字列表、再配置ならシンボル表 など）"
@@ -818,7 +818,7 @@ structs:
         "7": note_list
         "-2": elf64_compressed_section
       default: section_data
-      description: "セクションの中身（sh_offset から sh_size バイト。種類で振り分け、SHF_COMPRESSED は展開する）"
+      description: "セクションの内容（sh_offset から sh_size バイト。種類で振り分け、SHF_COMPRESSED は展開する）"
 
   elf64_symbol_table:
     - name: string_table_offset
@@ -884,7 +884,7 @@ structs:
   elf64_rela:
     - name: r_offset
       type: uint64
-      description: "再配置を当てる位置（.o ではセクション内のオフセット、それ以外は仮想アドレス）"
+      description: "再配置を適用する位置（.o ではセクション内のオフセット、それ以外は仮想アドレス）"
     - name: r_info
       type: uint64
       description: "シンボルの番号（上位 32 ビット）と再配置の種類（下位 32 ビット）"
@@ -910,7 +910,7 @@ structs:
   elf64_rel:
     - name: r_offset
       type: uint64
-      description: "再配置を当てる位置"
+      description: "再配置を適用する位置"
     - name: r_info
       type: uint64
       description: "シンボルの番号（上位 32 ビット）と再配置の種類（下位 32 ビット）"
@@ -933,7 +933,7 @@ structs:
       type: struct
       struct: elf64_dyn
       repeat_count: "{sh_size / 16}"
-      description: "動的リンクの情報（16 バイトずつ。DT_NULL の後ろは詰め物）"
+      description: "動的リンクの情報（16 バイトずつ。DT_NULL の後ろはパディング）"
 
   elf64_dyn:
     - name: d_tag
@@ -1021,7 +1021,7 @@ structs:
         repeat_count: "{section_count}"
         seek: "{e_shoff + _index * e_shentsize}"
         seek_restore: true
-        description: "セクションヘッダ表（e_shoff + 番号 × e_shentsize の位置の section_count 個。リンク用のセクションとその中身）"
+        description: "セクションヘッダ表（e_shoff + 番号 × e_shentsize の位置の section_count 個。リンク用のセクションとその内容）"
 
   elf32_header:
     - name: e_type
@@ -1034,7 +1034,7 @@ structs:
       description: "対象のアーキテクチャ"
     - name: e_version
       type: uint32
-      description: "ELF の版（1）"
+      description: "ELF のバージョン（1）"
     - name: e_entry
       type: uint32
       description: "エントリポイントの仮想アドレス（無ければ 0）"
@@ -1086,7 +1086,7 @@ structs:
       description: "セグメントのファイル上のバイト数"
     - name: p_memsz
       type: uint32
-      description: "セグメントのメモリ上のバイト数（p_filesz より大きい分は 0 で埋める）"
+      description: "セグメントのメモリ上のバイト数（p_filesz より大きい部分は 0 で埋める）"
     - name: p_flags
       type: uint32
       flags: p_flags
@@ -1124,10 +1124,10 @@ structs:
       description: "実行時の仮想アドレス（メモリに置かないセクションは 0）"
     - name: sh_offset
       type: uint32
-      description: "中身のファイル上の位置"
+      description: "内容のファイル上の位置"
     - name: sh_size
       type: uint32
-      description: "中身のバイト数（SHT_NOBITS はファイル上に領域を持たない）"
+      description: "内容のバイト数（SHT_NOBITS はファイル上に領域を持たない）"
     - name: sh_link
       type: uint32
       description: "関連するセクションの番号（シンボル表なら文字列表、再配置ならシンボル表 など）"
@@ -1157,7 +1157,7 @@ structs:
         "7": note_list
         "-2": elf32_compressed_section
       default: section_data
-      description: "セクションの中身（sh_offset から sh_size バイト。種類で振り分け、SHF_COMPRESSED は展開する）"
+      description: "セクションの内容（sh_offset から sh_size バイト。種類で振り分け、SHF_COMPRESSED は展開する）"
 
   elf32_symbol_table:
     - name: string_table_offset
@@ -1223,7 +1223,7 @@ structs:
   elf32_rela:
     - name: r_offset
       type: uint32
-      description: "再配置を当てる位置"
+      description: "再配置を適用する位置"
     - name: r_info
       type: uint32
       description: "シンボルの番号（上位 24 ビット）と再配置の種類（下位 8 ビット）"
@@ -1249,7 +1249,7 @@ structs:
   elf32_rel:
     - name: r_offset
       type: uint32
-      description: "再配置を当てる位置"
+      description: "再配置を適用する位置"
     - name: r_info
       type: uint32
       description: "シンボルの番号（上位 24 ビット）と再配置の種類（下位 8 ビット）"
@@ -1272,7 +1272,7 @@ structs:
       type: struct
       struct: elf32_dyn
       repeat_count: "{sh_size / 8}"
-      description: "動的リンクの情報（8 バイトずつ。DT_NULL の後ろは詰め物）"
+      description: "動的リンクの情報（8 バイトずつ。DT_NULL の後ろはパディング）"
 
   elf32_dyn:
     - name: d_tag
@@ -1352,17 +1352,17 @@ structs:
       type: bytes
       size: "{(note_align - n_namesz % note_align) % note_align}"
       padding: true
-      description: "名前の後ろの詰め物（4 バイト境界。sh_addralign が 8 のセクションは 8 バイト境界）"
+      description: "名前の後ろのパディング（4 バイト境界。sh_addralign が 8 のセクションは 8 バイト境界）"
     - name: desc
       type: bytes
       size: "{n_descsz}"
-      description: "記述子（ビルド ID のハッシュ、ABI タグの OS と版、プロパティの並び など）"
+      description: "記述子（ビルド ID のハッシュ、ABI タグの OS とバージョン、プロパティの並び など）"
     - name: desc_padding
       type: bytes
       size: "{(note_align - n_descsz % note_align) % note_align}"
       if: "{remaining > 0}"
       padding: true
-      description: "記述子の後ろの詰め物"
+      description: "記述子の後ろのパディング"
 
   zlib_data:
     - name: content
@@ -1380,7 +1380,7 @@ structs:
     - name: data
       type: bytes
       size: remaining
-      description: "分解しないセクションの中身（機械語・データなど。sh_size バイト）"
+      description: "分解しないセクションの内容（機械語・データなど。sh_size バイト）"
 
   raw_data:
     - name: data

@@ -225,8 +225,8 @@ public static class MachoTestDataGenerator
     }
 
     /// <summary>
-    /// SuperBlob（ビッグエンディアン）: CodeDirectory（版 0x20400、code_limit までのページのハッシュと、エンタイトルメントの特別スロットのハッシュ）
-    /// + エンタイトルメント。<paramref name="code"/> は署名の直前までのスライスの中身（ページのハッシュの対象）。
+    /// SuperBlob（ビッグエンディアン）: CodeDirectory（バージョン 0x20400、code_limit までのページのハッシュと、エンタイトルメントの特別スロットのハッシュ）
+    /// + エンタイトルメント。<paramref name="code"/> は署名の直前までのスライスの内容（ページのハッシュの対象）。
     /// </summary>
     private static byte[] CreateCodeSignature(string identifier, string entitlements, ReadOnlySpan<byte> code)
     {

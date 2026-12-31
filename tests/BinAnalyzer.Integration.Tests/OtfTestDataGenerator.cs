@@ -301,15 +301,15 @@ public static class OtfTestDataGenerator
     ];
 
     /// <summary>
-    /// 主な表を持つ TrueType のフォント（REQ-188）: GSUB（latn・liga）・OS/2（版 4）・cmap（形式 4 = 'A'〜'C'、形式 12 = U+1F600）・fvar（wght 100〜900、インスタンス 2）・
-    /// head・hhea・maxp（版 0.5、グリフ 5）・name（Mac の Latin-1、Windows の英語と日本語の UTF-16BE）・post（版 2.0、独自のグリフ名 1 つ）。
-    /// fontTools 4.63 で各表を読んで値が一致することを確かめた。
+    /// 主な表を持つ TrueType のフォント（REQ-188）: GSUB（latn・liga）・OS/2（バージョン 4）・cmap（形式 4 = 'A'〜'C'、形式 12 = U+1F600）・fvar（wght 100〜900、インスタンス 2）・
+    /// head・hhea・maxp（バージョン 0.5、グリフ 5）・name（Mac の Latin-1、Windows の英語と日本語の UTF-16BE）・post（バージョン 2.0、独自のグリフ名 1 つ）。
+    /// fontTools 4.63 で各表を読んで値が一致することを確認した。
     /// </summary>
     public static byte[] CreateTtfWithTables() => Sfnt(0x00010000, SampleTables());
 
     /// <summary>
-    /// 2 つのフォントの TTC（版 2.0、REQ-188）。2 つ目のフォントは 1 つ目の表を共有する（表のレコードが同じ位置を指す）。DSIG は無し。
-    /// fontTools の TTCollection で 2 つのフォントとして読めることを確かめた。
+    /// 2 つのフォントの TTC（バージョン 2.0、REQ-188）。2 つ目のフォントは 1 つ目の表を共有する（表のレコードが同じ位置を指す）。DSIG は無し。
+    /// fontTools の TTCollection で 2 つのフォントとして読めることを確認した。
     /// </summary>
     public static byte[] CreateTtc()
     {

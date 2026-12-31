@@ -26,7 +26,7 @@ public static class PdfTestDataGenerator
 
     /// <summary>
     /// 増分更新を含む PDF（REQ-188）。1 つ目の改訂はカタログ・ページの木・ページ・FlateDecode の内容ストリーム・フォントの 5 オブジェクトと相互参照表、
-    /// 2 つ目の改訂はフォント（5 番）の置き換えと文書情報（6 番）の追加、/Prev 付きのトレーラ。qpdf --check が通ることを確かめた。
+    /// 2 つ目の改訂はフォント（5 番）の置き換えと文書情報（6 番）の追加、/Prev 付きのトレーラ。qpdf --check が通ることを確認した。
     /// </summary>
     public static byte[] CreatePdfWithIncrementalUpdate()
     {

@@ -82,7 +82,7 @@ public static class X509TestDataGenerator
         // Subject: CN=Test (same as issuer)
         var subject = Tlv(0x30, rdnSet);
 
-        // Subject Public Key Info: Ed25519（1.3.101.112）+ 32 バイトの鍵（REQ-188 で正しい形に直した。以前は中身が DE AD BE EF だけだった）
+        // Subject Public Key Info: Ed25519（1.3.101.112）+ 32 バイトの鍵（REQ-188 で正しい形に直した。以前は内容が DE AD BE EF だけだった）
         var spki = Tlv(0x30, Concat(Tlv(0x30, Tlv(0x06, [0x2B, 0x65, 0x70])), Tlv(0x03, Concat([0x00], Enumerable.Range(1, 32).Select(i => (byte)i).ToArray()))));
 
         // TBS Certificate
@@ -98,7 +98,7 @@ public static class X509TestDataGenerator
         return Tlv(0x30, Concat(tbs, outerSigAlg, sigValue));
     }
 
-    // ===== REQ-188: 版 1・拡張・RSA の鍵 =====
+    // ===== REQ-188: バージョン 1・拡張・RSA の鍵 =====
     private static byte[] Oid(params byte[] encoded) => Tlv(0x06, encoded);
 
     private static byte[] Name(string cn, string? o = null, string? c = null)
@@ -127,8 +127,8 @@ public static class X509TestDataGenerator
         Tlv(0x30, Concat(Tlv(0x30, tbsBody), Sha256Rsa, Tlv(0x03, Concat([0x00], new byte[64]))));
 
     /// <summary>
-    /// 版 1 の証明書（版の [0] を省く、REQ-188）。シリアル番号 0x0123456789ABCDEF0123（10 バイト）、発行者 = 主体 = C=JP, O=テスト, CN=v1.example、
-    /// GeneralizedTime の有効期間、RSA の鍵（512 ビット、e = 65537）、拡張なし。openssl x509 -inform der -text で読めることを確かめた。
+    /// バージョン 1 の証明書（バージョンの [0] を省く、REQ-188）。シリアル番号 0x0123456789ABCDEF0123（10 バイト）、発行者 = 主体 = C=JP, O=テスト, CN=v1.example、
+    /// GeneralizedTime の有効期間、RSA の鍵（512 ビット、e = 65537）、拡張なし。openssl x509 -inform der -text で読めることを確認した。
     /// </summary>
     public static byte[] CreateV1Certificate()
     {
@@ -138,9 +138,9 @@ public static class X509TestDataGenerator
     }
 
     /// <summary>
-    /// 拡張付きの版 3 の証明書（REQ-188）。basicConstraints（重要、CA = 真、pathLen = 0）・keyUsage（digitalSignature・keyCertSign）・
+    /// 拡張付きのバージョン 3 の証明書（REQ-188）。basicConstraints（重要、CA = 真、pathLen = 0）・keyUsage（digitalSignature・keyCertSign）・
     /// extKeyUsage（serverAuth・clientAuth）・subjectAltName（dNSName 2 つ・iPAddress・rfc822Name）・subjectKeyIdentifier。
-    /// openssl x509 -inform der -text が同じ拡張を表示することを確かめた。
+    /// openssl x509 -inform der -text が同じ拡張を表示することを確認した。
     /// </summary>
     public static byte[] CreateCertificateWithExtensions()
     {

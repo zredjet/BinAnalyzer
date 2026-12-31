@@ -133,7 +133,7 @@ public static class ZipTestDataGenerator
         w.Write(1UL); w.Write(1UL); w.Write((ulong)cdSize); w.Write((ulong)cdOffset);
         w.Write(0x07064B50u); w.Write(0u); w.Write((ulong)zip64EocdOffset); w.Write(1u);
 
-        // End of Central Directory（値は Zip64 の印、コメント付き）
+        // End of Central Directory（値は Zip64 のマーカー、コメント付き）
         var comment = Encoding.ASCII.GetBytes("comment");
         w.Write(0x06054B50u); w.Write((ushort)0); w.Write((ushort)0); w.Write((ushort)0xFFFF); w.Write((ushort)0xFFFF);
         w.Write(0xFFFFFFFFu); w.Write(0xFFFFFFFFu); w.Write((ushort)comment.Length); w.Write(comment);

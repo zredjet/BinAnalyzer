@@ -3,7 +3,7 @@
 #   Windows Vista 以降の PNG 圧縮アイコン（Microsoft Learn "Icons" UX ガイドライン https://learn.microsoft.com/en-us/windows/win32/uxguide/vis-icons）
 # 構造: ICONDIR（6 バイト）→ ICONDIRENTRY × idCount（各 16 バイト）。各エントリの画像データは dwImageOffset へ seek して読み、
 #   先頭 4 バイトが PNG シグネチャ（89 'PNG'）なら PNG、それ以外は BMP の DIB（BITMAPINFOHEADER + パレット + XOR / AND マスク）として switch で振り分ける。
-# 対応していないもの: 画像データの中身（DIB のヘッダ・パレット・マスク、PNG のチャンク。どちらもバイト列として表示）、
+# 対応していないもの: 画像データの内容（DIB のヘッダ・パレット・マスク、PNG のチャンク。どちらもバイト列として表示）、
 #   実行ファイル内のアイコンリソース（RT_GROUP_ICON。別の形式）、アニメーションカーソル（.ani。RIFF 形式）
 name: ICO
 endianness: little

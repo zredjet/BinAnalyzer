@@ -132,7 +132,7 @@ public static class WavTestDataGenerator
 
     /// <summary>
     /// RF64（REQ-188）: ds64（data の本当の大きさ 12）、WAVEFORMATEXTENSIBLE の fmt（24 ビット・ステレオ・FL | FR）、
-    /// 奇数バイトの独自チャンク 'note'（3 バイト + 詰め物）、大きさ 0xFFFFFFFF の data（12 バイト）。
+    /// 奇数バイトの独自チャンク 'note'（3 バイト + パディング）、大きさ 0xFFFFFFFF の data（12 バイト）。
     /// </summary>
     public static byte[] CreateRf64ExtensibleWav()
     {

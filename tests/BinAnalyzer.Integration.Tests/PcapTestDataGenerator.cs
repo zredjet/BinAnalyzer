@@ -396,13 +396,13 @@ public static class PcapTestDataGenerator
         return ms.ToArray();
     }
 
-    /// <summary>リトルエンディアン・マイクロ秒の pcap（Ethernet）: UDP の DNS・ARP・VLAN の ICMP・IPv6 の UDP。tcpdump -r で読めることを確かめた。</summary>
+    /// <summary>リトルエンディアン・マイクロ秒の pcap（Ethernet）: UDP の DNS・ARP・VLAN の ICMP・IPv6 の UDP。tcpdump -r で読めることを確認した。</summary>
     public static byte[] CreateEthernetMixPcap() => PcapFile(SampleFrames(), bigEndian: false, nanosecond: false, linkType: 1);
 
     /// <summary>ビッグエンディアン・ナノ秒の pcap（マジック 0xA1B23C4D を BE で書く）。</summary>
     public static byte[] CreateBigEndianNanosecondPcap() => PcapFile(SampleFrames()[..2], bigEndian: true, nanosecond: true, linkType: 1);
 
-    /// <summary>リンク層の種類が RAW（101）の pcap: IPv4 の ICMP と IPv6 の UDP（先頭 4 ビットの版で分ける）。</summary>
+    /// <summary>リンク層の種類が RAW（101）の pcap: IPv4 の ICMP と IPv6 の UDP（先頭 4 ビットのバージョンで分ける）。</summary>
     public static byte[] CreateRawIpPcap()
     {
         var frames = SampleFrames();
@@ -442,7 +442,7 @@ public static class PcapTestDataGenerator
 
     /// <summary>
     /// UDP の DNS を含む pcap（REQ-198）: DNS の問い合わせ（53 番宛て）、DNS の応答（53 番から。DnsTestDataGenerator.CreateDnsResponse の圧縮ポインタ付きのメッセージ）、
-    /// mDNS の応答（5353 番、printer.local の A、クラスの cache flush のビット付き）、DNS でない UDP（1234 番）。tcpdump -r で同じ内容に読めることを確かめた。
+    /// mDNS の応答（5353 番、printer.local の A、クラスの cache flush のビット付き）、DNS でない UDP（1234 番）。tcpdump -r で同じ内容に読めることを確認した。
     /// </summary>
     public static byte[] CreateDnsPcap()
     {

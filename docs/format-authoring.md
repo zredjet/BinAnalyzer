@@ -2,7 +2,7 @@
 
 同梱のフォーマット定義（`formats/*.bdef.yaml`、`formats/common/*.bdef.yaml`）を書くときの規約（REQ-188）。DSL の構文そのものは [dsl-reference.md](dsl-reference.md) を参照。
 
-規約のうち機械的に確かめられるもの（先頭コメントの 2 行、全フィールドの日本語の description）は `FormatDefinitionQualityTests` が検査する。見直しが済んでいない定義はテストの「対応待ち一覧」に載っていて、一覧から外した定義と新しく追加する定義は規約を満たす必要がある。
+規約のうち機械的に確認できるもの（先頭コメントの 2 行、全フィールドの日本語の description）は `FormatDefinitionQualityTests` が検査する。見直しが済んでいない定義はテストの「対応待ち一覧」に載っていて、一覧から外した定義と新しく追加する定義は規約を満たす必要がある。
 
 ## 先頭コメント
 
@@ -20,9 +20,9 @@ name: XZ
 | 行 | 書くこと |
 |---|---|
 | 1 行目 | フォーマット名と主な拡張子 |
-| `# 仕様:` | 準拠する仕様の名称・版（または発行年）・RFC / ISO 番号・URL。複数あれば `、` で区切る。有料で参照できなかった仕様は、代わりに参照した資料（公開の草案・主要な実装のソース）を書く |
+| `# 仕様:` | 準拠する仕様の名称・バージョン（または発行年）・RFC / ISO 番号・URL。複数あれば `、` で区切る。有料で参照できなかった仕様は、代わりに参照した資料（公開の草案・主要な実装のソース）を書く |
 | `# 構造:` | 全体の構造と、読み方に工夫がある箇所（末尾から読む、switch で振り分ける等）。複数行にしてよい（2 行目以降は `#   ` で字下げ） |
-| `# 対応していないもの:` | 仕様にあるが読まないもの（古い版・拡張・圧縮の展開・テキスト構文など）と、その理由が自明でなければ理由。無ければ `なし` |
+| `# 対応していないもの:` | 仕様にあるが読まないもの（古いバージョン・拡張・圧縮の展開・テキスト構文など）と、その理由が自明でなければ理由。無ければ `なし` |
 
 ## description
 
@@ -52,10 +52,10 @@ name: XZ
 
 ## テストデータと登録先
 
-新しい定義を追加するとき、または定義に構造を足したときは、次をそろえる。
+新しい定義を追加するとき、または定義に構造を追加したときは、次をそろえる。
 
-- [ ] テストデータの Generator: `tests/BinAnalyzer.Integration.Tests/<Format>TestDataGenerator.cs`。足した構造を含む最小のファイルを組み立てる。可能なら実在のツール（`xz`、`ffmpeg`、`python3` の標準ライブラリ等）で、生成したファイルがそのツールで読めることを確かめる
-- [ ] 解析テスト: `tests/BinAnalyzer.Integration.Tests/<Format>ParsingTests.cs`。主要な値・チェックサムの ✓・enum のラベルを確かめる
+- [ ] テストデータの Generator: `tests/BinAnalyzer.Integration.Tests/<Format>TestDataGenerator.cs`。追加した構造を含む最小のファイルを組み立てる。可能なら実在のツール（`xz`、`ffmpeg`、`python3` の標準ライブラリ等）で、生成したファイルがそのツールで読めることを確認する
+- [ ] 解析テスト: `tests/BinAnalyzer.Integration.Tests/<Format>ParsingTests.cs`。主要な値・チェックサムの ✓・enum のラベルを確認する
 - [ ] ファズ: `tests/BinAnalyzer.Fuzz.Tests/FormatCatalog.cs` の `Samples` に Generator を登録
 - [ ] 実ファイルとゴールデン: `RealFileFixture`（`EnsureFile`）、`RealFileValidationTests`、`GoldenFileTests` に登録し、`UPDATE_GOLDEN=1 dotnet test --filter Category=Golden` でゴールデンファイルを作る（差分が意図したものだけか確認する）
 - [ ] 新しい定義のとき: README のフォーマット一覧（件数を含む。`DocumentationConsistencyTests` が照合）と、GUI / Web が拡張子から選ぶ `src/BinAnalyzer.Web/wwwroot/formats/format-list.json`（`FormatListConsistencyTests` が照合）

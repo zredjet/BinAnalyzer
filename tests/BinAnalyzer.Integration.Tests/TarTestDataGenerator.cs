@@ -73,7 +73,7 @@ public static class TarTestDataGenerator
 
     /// <summary>
     /// pax 拡張ヘッダ（path）+ ustar のファイル、GNU の長い名前（'L'）+ GNU 形式のファイル、終端の 0 ブロック 2 個と
-    /// 10240 バイトまでの詰め物からなる tar（REQ-188）。
+    /// 10240 バイトまでのパディングからなる tar（REQ-188）。
     /// </summary>
     public static byte[] CreatePaxAndGnuTar()
     {

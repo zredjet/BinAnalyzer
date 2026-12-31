@@ -5,7 +5,7 @@
 #   Thrift の構造体はフィールド（ヘッダ 1 バイト = 前のフィールドとの番号の差 4 ビット + 型 4 ビット、[番号] + 値）の並びで、型 0（STOP）で終わる。
 #   構造体の種類（FileMetaData・SchemaElement・RowGroup・ColumnChunk・ColumnMetaData など）を親のフィールドの番号から決め、フィールドの名前と値の列挙型を付ける
 # 対応していないもの: ページのデータ（圧縮・符号化された値。バイト列）、2 つ目以降のページのヘッダ（各列の最初のデータページと辞書ページだけ読む）、
-#   暗号化されたフッタ（'PARE'）、オフセットインデックス・列インデックス・ブルームフィルタの中身、INT96 などの統計の値の型に応じた表示（バイト列）、
+#   暗号化されたフッタ（'PARE'）、オフセットインデックス・列インデックス・ブルームフィルタの内容、INT96 などの統計の値の型に応じた表示（バイト列）、
 #   Thrift の bool のリストの値の表示（1 バイトの整数）、表に無いフィールドの名前（番号のみ）
 name: Parquet
 endianness: little
@@ -92,7 +92,7 @@ enums:
       description: "辞書ページのヘッダ"
     - value: 11
       label: DataPageHeaderV2
-      description: "データページ（版 2）のヘッダ"
+      description: "データページ（バージョン 2）のヘッダ"
     - value: 13
       label: SortingColumn
       description: "並べ替えの列"
@@ -278,12 +278,12 @@ enums:
       description: "辞書ページ"
     - value: 3
       label: DATA_PAGE_V2
-      description: "データページ（版 2）"
+      description: "データページ（バージョン 2）"
 
   filemetadata_field:
     - value: 1
       label: version
-      description: "形式の版"
+      description: "形式のバージョン"
     - value: 2
       label: schema
       description: "スキーマ（木を前順に並べた要素）"
@@ -504,7 +504,7 @@ enums:
       description: "辞書ページのヘッダ"
     - value: 8
       label: data_page_header_v2
-      description: "データページ（版 2）のヘッダ"
+      description: "データページ（バージョン 2）のヘッダ"
 
   datapageheader_field:
     - value: 1

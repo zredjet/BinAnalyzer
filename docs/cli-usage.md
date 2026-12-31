@@ -214,7 +214,7 @@ dotnet run --project src/BinAnalyzer.Cli -- image.png -f formats/png.bdef.yaml -
 
 | 変数 | 意味 |
 |---|---|
-| `BINANALYZER_GUI_AUTOCLOSE` | 窓が開いてから自動で閉じるまでのミリ秒。`1` / `true` は既定の 3000 ms。CI の起動スモーク用 |
+| `BINANALYZER_GUI_AUTOCLOSE` | ウィンドウが開いてから自動で閉じるまでのミリ秒。`1` / `true` は既定の 3000 ms。CI の起動スモーク用 |
 | `BINANALYZER_GUI_DEBUG` | `1` で埋め込み資産の配信ログと Photino の詳細ログを標準エラーに出す |
 | `BINANALYZER_GUI_LARGE_FILE_MB` | 開く前に確認するファイルサイズの閾値（MB）。既定 256、`0` で確認しない |
 | `BINANALYZER_GUI_TIMING` | `1` で「開く」の各段階（デコード / 索引 / 構造マップ / 集計）、最初の描画、選択の反映までの時間を標準エラーに出す |

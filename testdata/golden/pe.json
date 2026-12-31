@@ -911,7 +911,7 @@
               "type": "uint32",
               "offset": 224,
               "size": 4,
-              "description": "\u30E1\u30E2\u30EA\u4E0A\u306E\u30D0\u30A4\u30C8\u6570\uFF08size_of_raw_data \u3088\u308A\u5927\u304D\u3044\u5206\u306F 0 \u3067\u57CB\u3081\u308B\uFF09",
+              "description": "\u30E1\u30E2\u30EA\u4E0A\u306E\u30D0\u30A4\u30C8\u6570\uFF08size_of_raw_data \u3088\u308A\u5927\u304D\u3044\u90E8\u5206\u306F 0 \u3067\u57CB\u3081\u308B\uFF09",
               "name": "virtual_size",
               "value": 256,
               "hex": "0x100"
@@ -941,7 +941,7 @@
               "type": "uint32",
               "offset": 236,
               "size": 4,
-              "description": "\u30D5\u30A1\u30A4\u30EB\u4E0A\u306E\u4E2D\u8EAB\u306E\u4F4D\u7F6E\uFF08\u672A\u521D\u671F\u5316\u30C7\u30FC\u30BF\u3060\u3051\u306E\u30BB\u30AF\u30B7\u30E7\u30F3\u306F 0\uFF09",
+              "description": "\u30D5\u30A1\u30A4\u30EB\u4E0A\u306E\u5185\u5BB9\u306E\u4F4D\u7F6E\uFF08\u672A\u521D\u671F\u5316\u30C7\u30FC\u30BF\u3060\u3051\u306E\u30BB\u30AF\u30B7\u30E7\u30F3\u306F 0\uFF09",
               "name": "pointer_to_raw_data",
               "value": 512,
               "hex": "0x200"

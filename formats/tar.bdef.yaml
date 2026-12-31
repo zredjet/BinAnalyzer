@@ -1,12 +1,12 @@
 # tar アーカイブ（.tar）
 # 仕様: POSIX.1-2017（IEEE Std 1003.1-2017）pax の ustar 交換形式と pax 交換形式 https://pubs.opengroup.org/onlinepubs/9699919799/utilities/pax.html 、
 #   GNU tar 1.35 マニュアルの「Basic Tar Format」（GNU 形式の 'L' / 'K' などの拡張） https://www.gnu.org/software/tar/manual/html_node/Standard.html
-# 構造: エントリ（512 バイトのヘッダ + 512 バイト単位に切り上げたデータ）の並び → 0 で埋めた 512 バイトのブロック 2 個以上 → レコード（通常 10240 バイト）までの詰め物。
+# 構造: エントリ（512 バイトのヘッダ + 512 バイト単位に切り上げたデータ）の並び → 0 で埋めた 512 バイトのブロック 2 個以上 → レコード（通常 10240 バイト）までのパディング。
 #   長さの情報は 8 進数の ASCII 文字列なので parse_int で数値にする。終端は、次のヘッダの先頭バイトを先読みして 0 かどうかで判定する。
 #   pax 拡張ヘッダ（'x' / 'g'）のデータは「長さ キーワード=値\n」のレコードに分け、GNU の長い名前（'L' / 'K'）は文字列として表示する。
 # 対応していないもの: ヘッダのチェックサムの検証（バイトの単純な合計で、対応するアルゴリズムが無いため値のみ表示）、
 #   GNU 形式で prefix の位置にある atime・ctime・スパースファイルの情報（prefix として表示）、GNU の base-256 表現（8 GiB 以上のサイズなど。先頭バイトが 0x80）、
-#   pax 拡張ヘッダの値を後続のエントリに当てはめること（path・size の上書きなど）、スパースファイル（'S'）とマルチボリューム（'M'）のデータの分解
+#   pax 拡張ヘッダの値を後続のエントリに適用すること（path・size の上書きなど）、スパースファイル（'S'）とマルチボリューム（'M'）のデータの分解
 name: TAR
 endianness: big
 root: tar
@@ -93,7 +93,7 @@ structs:
       type: bytes
       size: remaining
       padding: true
-      description: "終端（0 で埋めた 512 バイトのブロック 2 個以上と、レコード単位（通常 10240 バイト）までの 0 の詰め物）"
+      description: "終端（0 で埋めた 512 バイトのブロック 2 個以上と、レコード単位（通常 10240 バイト）までの 0 のパディング）"
 
   tar_entry:
     - name: name
@@ -140,7 +140,7 @@ structs:
     - name: version
       type: ascii
       size: "2"
-      description: "ustar の版（POSIX は '00'、GNU 形式は空白 + NUL）"
+      description: "ustar のバージョン（POSIX は '00'、GNU 形式は空白 + NUL）"
     - name: uname
       type: ascii
       size: "32"
@@ -165,7 +165,7 @@ structs:
       type: bytes
       size: "12"
       padding: true
-      description: "ヘッダを 512 バイトにそろえる詰め物（0）"
+      description: "ヘッダを 512 バイトにそろえるパディング（0）"
     - name: file_size_bytes
       type: virtual
       value: "{parse_int(size, 8)}"
@@ -196,7 +196,7 @@ structs:
       size: "{data_blocks_size - file_size_bytes}"
       if: "{data_blocks_size > file_size_bytes}"
       padding: true
-      description: "データを 512 バイトの倍数にそろえる詰め物（0）"
+      description: "データを 512 バイトの倍数にそろえるパディング（0）"
     - name: next_header_offset
       type: virtual
       value: "{(_index == 0 ? 0 : _prev.next_header_offset) + 512 + data_blocks_size}"

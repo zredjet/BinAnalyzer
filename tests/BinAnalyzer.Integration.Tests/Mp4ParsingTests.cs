@@ -167,7 +167,7 @@ public class Mp4ParsingTests
 
         var trun = Child(FindBox(moof, "trun"), "box_data");
         ((DecodedInteger)Child(trun, "sample_count")).Value.Should().Be(2);
-        // data_offset は moof の先頭から mdat の中身までの距離
+        // data_offset は moof の先頭から mdat の内容までの距離
         var mdat = FindBox(decoded, "mdat");
         ((DecodedInteger)Child(trun, "data_offset")).Value.Should().Be(Child(mdat, "box_data").Offset - moof.Offset);
         var samples = ((DecodedArray)Child(trun, "samples")).Elements;

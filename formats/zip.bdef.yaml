@@ -3,14 +3,14 @@
 # 構造: [Local File Header + ファイルデータ + (Data Descriptor)]* → Central Directory → [Zip64 End of Central Directory Record + Locator] → End of Central Directory。
 #   Local File Header はサイズを省略できる（汎用フラグ bit 3。Java の ZipOutputStream などのストリーム出力）ため、公式の読み方どおり
 #   末尾の End of Central Directory → Central Directory の順に先に読み、各ファイルの位置とサイズは Central Directory の値を使う。
-#   End of Central Directory はファイル末尾の 22 バイト（コメントなし）を先に確かめ、無ければ先頭から署名を探す。
+#   End of Central Directory はファイル末尾の 22 バイト（コメントなし）を先に確認し、無ければ先頭から署名を探す。
 #   Zip64 の値（0xFFFFFFFF / 0xFFFF のフィールド）は拡張フィールド 0x0001 の値に置き換える。
 #   ファイルデータは deflate / bzip2 / Zstandard を展開して表示する（暗号化されていないとき）。
 # 対応していないもの: 分割・複数ディスクのアーカイブ、先頭に別のデータが付いた自己解凍形式（オフセットが補正されていない場合）、
 #   Central Directory の暗号化（汎用フラグ bit 13。Archive Extra Data Record と Digital Signature）、
 #   コメント付きで先頭側に別の End of Central Directory 署名（入れ子の無圧縮 ZIP など）を含むファイル、
 #   暗号化データ・Deflate64・LZMA・XZ・PPMd などの展開、CRC-32 の検証（展開後のデータに対する値のため）、
-#   CP437 のファイル名（UTF-8 として表示）、主要なもの以外の拡張フィールドの中身（バイト列として表示）
+#   CP437 のファイル名（UTF-8 として表示）、主要なもの以外の拡張フィールドの内容（バイト列として表示）
 name: ZIP
 endianness: little
 root: zip
@@ -46,7 +46,7 @@ enums:
       description: "Deflate（RFC 1951。最も一般的）"
     - value: 9
       label: Deflate64
-      description: "Deflate64（Enhanced Deflating。窓 64 KiB）"
+      description: "Deflate64（Enhanced Deflating。ウィンドウ 64 KiB）"
     - value: 10
       label: PKWARE_DCL_imploded
       description: "PKWARE Data Compression Library の Implode（旧 TERSE）"
@@ -239,7 +239,7 @@ enums:
       description: "Microsoft Open Packaging の拡張余地"
     - value: 0xCAFE
       label: Java_JAR
-      description: "Java の JAR であることを示す印（データなし）"
+      description: "Java の JAR であることを示すマーカー（データなし）"
     - value: 0xD935
       label: Android_alignment
       description: "Android の zipalign による位置合わせ"
@@ -390,10 +390,10 @@ structs:
       description: "このレコードの残りのバイト数（署名とこのフィールドの 12 バイトを除く。拡張データが無ければ 44）"
     - name: version_made_by
       type: uint16
-      description: "作成したソフトの版（下位バイト = 仕様の版 × 10、上位バイト = OS）"
+      description: "作成したソフトのバージョン（下位バイト = 仕様のバージョン × 10、上位バイト = OS）"
     - name: version_needed
       type: uint16
-      description: "展開に必要な仕様の版 × 10（Zip64 は 45 以上）"
+      description: "展開に必要な仕様のバージョン × 10（Zip64 は 45 以上）"
     - name: disk_number
       type: uint32
       description: "このディスクの番号"
@@ -424,7 +424,7 @@ structs:
       description: "Central Directory File Header の署名（'PK' 01 02 = 0x02014B50）"
     - name: version_made_by
       type: uint16
-      description: "作成したソフトの版（下位バイト = 仕様の版 × 10、上位バイト = 属性の OS）"
+      description: "作成したソフトのバージョン（下位バイト = 仕様のバージョン × 10、上位バイト = 属性の OS）"
     - name: version_made_by_os
       type: virtual
       value: "{version_made_by >> 8}"
@@ -433,10 +433,10 @@ structs:
     - name: version_made_by_spec
       type: virtual
       value: "{version_made_by & 0xFF}"
-      description: "作成したソフトが準拠する仕様の版 × 10（version_made_by の下位バイト。63 = 6.3）"
+      description: "作成したソフトが準拠する仕様のバージョン × 10（version_made_by の下位バイト。63 = 6.3）"
     - name: version_needed
       type: uint16
-      description: "展開に必要な仕様の版 × 10（10 = 無圧縮、20 = Deflate・フォルダ・PKWARE 暗号化、45 = Zip64、51 = AES、63 = LZMA 等）"
+      description: "展開に必要な仕様のバージョン × 10（10 = 無圧縮、20 = Deflate・フォルダ・PKWARE 暗号化、45 = Zip64、51 = AES、63 = LZMA 等）"
     - name: flags
       type: bitfield
       size: "2"
@@ -600,7 +600,7 @@ structs:
       description: "Local File Header の署名（'PK' 03 04 = 0x04034B50）"
     - name: version_needed
       type: uint16
-      description: "展開に必要な仕様の版 × 10（Central Directory と同じ値）"
+      description: "展開に必要な仕様のバージョン × 10（Central Directory と同じ値）"
     - name: flags
       type: bitfield
       size: "2"
@@ -623,7 +623,7 @@ structs:
           description: "言語エンコーディングフラグ（EFS）。1 ならファイル名が UTF-8"
         - name: reserved_high
           bits: "15:12"
-          description: "bit 12〜15（bit 13 は Central Directory の暗号化で値を隠している印）"
+          description: "bit 12〜15（bit 13 は Central Directory の暗号化で値を隠していることを示すフラグ）"
     - name: compression
       type: uint16
       enum: compression_method
@@ -892,7 +892,7 @@ structs:
   unicode_path_extra:
     - name: version
       type: uint8
-      description: "この拡張フィールドの版（1）"
+      description: "この拡張フィールドのバージョン（1）"
     - name: name_crc32
       type: uint32
       description: "ヘッダのファイル名（filename）の CRC-32。一致しなければこの UTF-8 名は古いので使わない"
@@ -904,7 +904,7 @@ structs:
   unix_uid_gid_extra:
     - name: version
       type: uint8
-      description: "この拡張フィールドの版（1）"
+      description: "この拡張フィールドのバージョン（1）"
     - name: uid_size
       type: uint8
       description: "UID のバイト数（通常 4）"
@@ -923,7 +923,7 @@ structs:
   aes_extra:
     - name: vendor_version
       type: uint16
-      description: "AES 暗号化の版（1 = AE-1: CRC-32 あり、2 = AE-2: CRC-32 は 0）"
+      description: "AES 暗号化のバージョン（1 = AE-1: CRC-32 あり、2 = AE-2: CRC-32 は 0）"
     - name: vendor_id
       type: ascii
       size: "2"

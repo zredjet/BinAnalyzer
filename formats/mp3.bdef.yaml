@@ -4,7 +4,7 @@
 #   Xing / Info（LAME）と VBRI（Fraunhofer）の VBR ヘッダ
 # 構造: [ID3v2 タグ] → MPEG オーディオフレームの並び → [ID3v1 タグ（末尾 128 バイト）]。
 #   ID3v2 と ID3v1 の有無は先頭・末尾を先読みして決める。フレームの長さはヘッダのビットレートとサンプリング周波数の表から
-#   (1 フレームのサンプル数 ÷ 8) × ビットレート ÷ サンプリング周波数 + 詰め物（Layer I は 4 バイト単位）で求める。
+#   (1 フレームのサンプル数 ÷ 8) × ビットレート ÷ サンプリング周波数 + パディング（Layer I は 4 バイト単位）で求める。
 #   最初のフレームの Xing / Info / VBRI ヘッダ（VBR の総フレーム数など）は、サイド情報の後ろ（VBRI はヘッダから 36 バイト目）を先読みして読む。
 #   ヘッダの同期ワードが壊れたところから後ろは、1 つのバイト列として読む。途中で切れた最後のフレームは、あるだけ読む。
 # 対応していないもの: 音声データ（サイド情報・メインデータ）の分解、ID3v2 の非同期化（unsynchronisation）の解除と圧縮・暗号化されたフレーム、
@@ -208,7 +208,7 @@ structs:
         - name: version
           bits: "20:19"
           enum: mpeg_version
-          description: "MPEG の版"
+          description: "MPEG のバージョン"
         - name: layer
           bits: "18:17"
           enum: mpeg_layer
@@ -224,7 +224,7 @@ structs:
           description: "サンプリング周波数の番号（MPEG-1: 0 = 44100、1 = 48000、2 = 32000 Hz。MPEG-2 は半分、MPEG 2.5 は 1/4。3 = 予約）"
         - name: padding_bit
           bits: "9"
-          description: "1 ならフレームの末尾に詰め物のスロット（Layer I は 4 バイト、それ以外は 1 バイト）がある"
+          description: "1 ならフレームの末尾にパディングのスロット（Layer I は 4 バイト、それ以外は 1 バイト）がある"
         - name: private_bit
           bits: "8"
           description: "アプリケーション用のビット"
@@ -248,11 +248,11 @@ structs:
     - name: is_valid
       type: virtual
       value: "{sync == 0x7FF and version != 1 and layer != 0 and bitrate_index != 0 and bitrate_index != 15 and sampling_rate_index != 3 ? 1 : 0}"
-      description: "長さを求められる正しいヘッダか（同期ワード・版・レイヤ・ビットレート・サンプリング周波数）"
+      description: "長さを求められる正しいヘッダか（同期ワード・バージョン・レイヤ・ビットレート・サンプリング周波数）"
     - name: bitrate_kbps
       type: virtual
       value: "{is_valid == 0 ? 0 : (version == 3 ? (layer == 3 ? (bitrate_index == 1 ? 32 : bitrate_index == 2 ? 64 : bitrate_index == 3 ? 96 : bitrate_index == 4 ? 128 : bitrate_index == 5 ? 160 : bitrate_index == 6 ? 192 : bitrate_index == 7 ? 224 : bitrate_index == 8 ? 256 : bitrate_index == 9 ? 288 : bitrate_index == 10 ? 320 : bitrate_index == 11 ? 352 : bitrate_index == 12 ? 384 : bitrate_index == 13 ? 416 : 448) : layer == 2 ? (bitrate_index == 1 ? 32 : bitrate_index == 2 ? 48 : bitrate_index == 3 ? 56 : bitrate_index == 4 ? 64 : bitrate_index == 5 ? 80 : bitrate_index == 6 ? 96 : bitrate_index == 7 ? 112 : bitrate_index == 8 ? 128 : bitrate_index == 9 ? 160 : bitrate_index == 10 ? 192 : bitrate_index == 11 ? 224 : bitrate_index == 12 ? 256 : bitrate_index == 13 ? 320 : 384) : (bitrate_index == 1 ? 32 : bitrate_index == 2 ? 40 : bitrate_index == 3 ? 48 : bitrate_index == 4 ? 56 : bitrate_index == 5 ? 64 : bitrate_index == 6 ? 80 : bitrate_index == 7 ? 96 : bitrate_index == 8 ? 112 : bitrate_index == 9 ? 128 : bitrate_index == 10 ? 160 : bitrate_index == 11 ? 192 : bitrate_index == 12 ? 224 : bitrate_index == 13 ? 256 : 320)) : (layer == 3 ? (bitrate_index == 1 ? 32 : bitrate_index == 2 ? 48 : bitrate_index == 3 ? 56 : bitrate_index == 4 ? 64 : bitrate_index == 5 ? 80 : bitrate_index == 6 ? 96 : bitrate_index == 7 ? 112 : bitrate_index == 8 ? 128 : bitrate_index == 9 ? 144 : bitrate_index == 10 ? 160 : bitrate_index == 11 ? 176 : bitrate_index == 12 ? 192 : bitrate_index == 13 ? 224 : 256) : (bitrate_index == 1 ? 8 : bitrate_index == 2 ? 16 : bitrate_index == 3 ? 24 : bitrate_index == 4 ? 32 : bitrate_index == 5 ? 40 : bitrate_index == 6 ? 48 : bitrate_index == 7 ? 56 : bitrate_index == 8 ? 64 : bitrate_index == 9 ? 80 : bitrate_index == 10 ? 96 : bitrate_index == 11 ? 112 : bitrate_index == 12 ? 128 : bitrate_index == 13 ? 144 : 160)))}"
-      description: "ビットレート（kbps。版とレイヤごとの表から bitrate_index で引く）"
+      description: "ビットレート（kbps。バージョンとレイヤごとの表から bitrate_index で引く）"
     - name: sample_rate_hz
       type: virtual
       value: "{is_valid == 0 ? 0 : (sampling_rate_index == 0 ? 44100 : sampling_rate_index == 1 ? 48000 : 32000) / (version == 3 ? 1 : version == 2 ? 2 : 4)}"
@@ -308,7 +308,7 @@ structs:
     - name: payload_length
       type: virtual
       value: "{frame_length - 4 - (is_valid == 1 ? (protection_absent == 0 ? 2 : 0) : 0)}"
-      description: "フレームの中身のバイト数（ヘッダと CRC を除く）"
+      description: "フレームの内容のバイト数（ヘッダと CRC を除く）"
     - name: available_length
       type: virtual
       value: "{remaining - (has_id3v1 == 1 ? 128 : 0)}"
@@ -316,7 +316,7 @@ structs:
     - name: audio_data
       type: bytes
       size: "{payload_length <= available_length ? payload_length : (available_length > 0 ? available_length : 0)}"
-      description: "フレームの中身（サイド情報とメインデータ。最初のフレームに VBR ヘッダがあるときはそれを含む。ヘッダが正しくなければ残りのデータ。ファイルが途中で切れていれば、あるだけ）"
+      description: "フレームの内容（サイド情報とメインデータ。最初のフレームに VBR ヘッダがあるときはそれを含む。ヘッダが正しくなければ残りのデータ。ファイルが途中で切れていれば、あるだけ）"
 
   xing_header:
     - name: tag_id
@@ -360,16 +360,16 @@ structs:
     - name: encoder
       type: ascii
       size: "9"
-      description: "LAME タグのエンコーダの名前と版（例: 'LAME3.100'・'Lavc62.1'。LAME タグが無ければ 0）"
+      description: "LAME タグのエンコーダの名前とバージョン（例: 'LAME3.100'・'Lavc62.1'。LAME タグが無ければ 0）"
 
   vbri_header:
     - name: tag_id
       type: ascii
       size: "4"
-      description: "VBRI ヘッダの印（'VBRI'）"
+      description: "VBRI ヘッダのマーカー（'VBRI'）"
     - name: version
       type: uint16
-      description: "VBRI の版"
+      description: "VBRI のバージョン"
     - name: delay
       type: uint16
       description: "エンコーダの遅延"
@@ -401,10 +401,10 @@ structs:
       type: ascii
       size: "3"
       validate: "{magic == 'ID3'}"
-      description: "ID3v2 の印（'ID3'）"
+      description: "ID3v2 のマーカー（'ID3'）"
     - name: version_major
       type: uint8
-      description: "ID3v2 の版（2 = v2.2、3 = v2.3、4 = v2.4）"
+      description: "ID3v2 のバージョン（2 = v2.2、3 = v2.3、4 = v2.4）"
     - name: revision
       type: uint8
       description: "改訂番号（0）"
@@ -436,7 +436,7 @@ structs:
       type: struct
       struct: id3v2_body
       size: "{tag_size}"
-      description: "拡張ヘッダ・フレーム・詰め物"
+      description: "拡張ヘッダ・フレーム・パディング"
     - name: footer
       type: bytes
       size: "10"
@@ -452,7 +452,7 @@ structs:
       type: bytes
       size: "{version_major == 4 ? (((extended_header_size >> 24) & 0x7F) << 21 | ((extended_header_size >> 16) & 0x7F) << 14 | ((extended_header_size >> 8) & 0x7F) << 7 | (extended_header_size & 0x7F)) - 4 : extended_header_size}"
       if: "{extended_header == 1 ? version_major >= 3 : 0}"
-      description: "拡張ヘッダの中身（CRC・制限など）"
+      description: "拡張ヘッダの内容（CRC・制限など）"
     - name: frames
       type: switch
       switch_on: "{version_major}"
@@ -467,7 +467,7 @@ structs:
       type: struct
       struct: id3v2_frame
       repeat_until: "{is_padding == 1 or remaining < 10}"
-      description: "フレーム（ID 4 文字 + 大きさ + フラグ + 中身）の並び。0 のバイトから後ろは詰め物"
+      description: "フレーム（ID 4 文字 + 大きさ + フラグ + 内容）の並び。0 のバイトから後ろはパディング"
 
   id3v2_frame:
     - name: frame_id
@@ -477,21 +477,21 @@ structs:
     - name: is_padding
       type: virtual
       value: "{trim(frame_id) == '' ? 1 : 0}"
-      description: "詰め物か（ID が 0 で始まるなら、ここからタグの末尾までは 0 の詰め物）"
+      description: "パディングか（ID が 0 で始まるなら、ここからタグの末尾までは 0 のパディング）"
     - name: padding
       type: bytes
       size: remaining
       if: "{is_padding == 1}"
       padding: true
-      description: "タグの末尾の詰め物（0）"
+      description: "タグの末尾のパディング（0）"
     - name: frame_size_raw
       type: uint32
       if: "{is_padding == 0}"
-      description: "中身のバイト数（v2.3 は通常の整数、v2.4 はシンクセーフ整数）"
+      description: "内容のバイト数（v2.3 は通常の整数、v2.4 はシンクセーフ整数）"
     - name: frame_size
       type: virtual
       value: "{is_padding == 1 ? 0 : (version_major == 4 ? (((frame_size_raw >> 24) & 0x7F) << 21 | ((frame_size_raw >> 16) & 0x7F) << 14 | ((frame_size_raw >> 8) & 0x7F) << 7 | (frame_size_raw & 0x7F)) : frame_size_raw)}"
-      description: "中身のバイト数（v2.4 はシンクセーフ整数を数値にしたもの）"
+      description: "内容のバイト数（v2.4 はシンクセーフ整数を数値にしたもの）"
     - name: frame_flags
       type: uint16
       if: "{is_padding == 0}"
@@ -512,14 +512,14 @@ structs:
         "'PRIV'": owner_frame
         "'UFID'": owner_frame
       default: raw_data
-      description: "フレームの中身（テキスト・コメント・画像・URL・独自データを分解する）"
+      description: "フレームの内容（テキスト・コメント・画像・URL・独自データを分解する）"
 
   id3v22_frames:
     - name: frames
       type: struct
       struct: id3v22_frame
       repeat_until: "{is_padding == 1 or remaining < 6}"
-      description: "v2.2 のフレーム（ID 3 文字 + 大きさ 3 バイト + 中身）の並び"
+      description: "v2.2 のフレーム（ID 3 文字 + 大きさ 3 バイト + 内容）の並び"
 
   id3v22_frame:
     - name: frame_id
@@ -529,22 +529,22 @@ structs:
     - name: is_padding
       type: virtual
       value: "{trim(frame_id) == '' ? 1 : 0}"
-      description: "詰め物か"
+      description: "パディングか"
     - name: padding
       type: bytes
       size: remaining
       if: "{is_padding == 1}"
       padding: true
-      description: "タグの末尾の詰め物（0）"
+      description: "タグの末尾のパディング（0）"
     - name: frame_size
       type: bitfield
       size: "3"
       if: "{is_padding == 0}"
-      description: "中身のバイト数（24 ビット）"
+      description: "内容のバイト数（24 ビット）"
       fields:
         - name: size_value
           bits: "23:0"
-          description: "中身のバイト数"
+          description: "内容のバイト数"
     - name: body
       type: switch
       switch_on: "{substr(frame_id, 0, 1) == 'T' ? 'T**' : frame_id}"
@@ -554,7 +554,7 @@ structs:
         "'T**'": text_frame
         "'COM'": comment_frame
       default: raw_data
-      description: "フレームの中身（テキストとコメントを分解する）"
+      description: "フレームの内容（テキストとコメントを分解する）"
 
   text_frame:
     - name: encoding
@@ -628,7 +628,7 @@ structs:
     - name: data
       type: bytes
       size: remaining
-      description: "所有者が定める中身"
+      description: "所有者が定める内容"
 
   latin1_text:
     - name: value
@@ -669,7 +669,7 @@ structs:
       type: ascii
       size: "3"
       validate: "{magic == 'TAG'}"
-      description: "ID3v1 の印（'TAG'）"
+      description: "ID3v1 のマーカー（'TAG'）"
     - name: title
       type: latin1
       size: "30"

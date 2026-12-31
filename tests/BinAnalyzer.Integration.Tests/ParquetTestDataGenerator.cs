@@ -56,8 +56,8 @@ public static class ParquetTestDataGenerator
 
     /// <summary>
     /// 2 列 3 行の Parquet（REQ-188）: 列 id（INT32 REQUIRED、1・2・3）と name（BYTE_ARRAY / UTF8 REQUIRED、"a"・"bb"・"ccc"）。
-    /// 各列は圧縮なしの PLAIN のデータページ 1 つ。フッタは FileMetaData（版 1、スキーマ 3 要素、行グループ 1、キーと値 1、created_by）。
-    /// pyarrow 22 で読めて値が一致することを確かめた。
+    /// 各列は圧縮なしの PLAIN のデータページ 1 つ。フッタは FileMetaData（バージョン 1、スキーマ 3 要素、行グループ 1、キーと値 1、created_by）。
+    /// pyarrow 22 で読めて値が一致することを確認した。
     /// </summary>
     public static byte[] CreateTwoColumnParquet() => Build(withNameColumn: true);
 

@@ -75,7 +75,7 @@ public class CborParsingTests
         var json = new JsonOutputFormatter().Format(root);
         json.Should().Contain("\"type\": \"float16\"");
         json.Should().Contain("65504");
-        // ツリーの数値は現在のカルチャで書く（ja-JP の無限大は「∞」、インバリアントは「Infinity」）ので、カルチャを固定して確かめる
+        // ツリーの数値は現在のカルチャで書く（ja-JP の無限大は「∞」、インバリアントは「Infinity」）ので、カルチャを固定して確認する
         var culture = System.Globalization.CultureInfo.CurrentCulture;
         string tree;
         try

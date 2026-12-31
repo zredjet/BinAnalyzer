@@ -4,7 +4,7 @@
 #   各タグのデータはエントリのオフセット（プロファイル先頭から）へ seek して読み、タグシグネチャで switch で振り分ける
 #   （'desc' だけを v2 の textDescriptionType として読み、それ以外はバイト列）。
 #   v2（ICC.1:2001-04 など）もヘッダとタグテーブルの配置は同じなので読める（プロファイル ID は v2 では予約で 0）。
-# 対応していないもの: ほとんどのタグ型の中身（curv・para・mluc・mft1・mft2・mAB・mBA・sf32 等。バイト列として表示）、
+# 対応していないもの: ほとんどのタグ型の内容（curv・para・mluc・mft1・mft2・mAB・mBA・sf32 等。バイト列として表示）、
 #   v4 の 'desc'（multiLocalizedUnicodeType）の解析、プロファイル ID（MD5）の検証、
 #   iccMAX（ICC.2、v5）固有のヘッダ項目（バイト 100〜127 のスペクトル PCS・MCS・サブクラス。予約として表示）と v5 のデバイスクラス
 name: ICC
@@ -167,7 +167,7 @@ structs:
     - name: version
       type: bytes
       size: "4"
-      description: "プロファイルの版。1 バイト目がメジャー版、2 バイト目の上位 4 ビットがマイナー版・下位 4 ビットがバグ修正版、残り 2 バイトは予約（0）。例: 04 40 00 00 = 4.4.0"
+      description: "プロファイルのバージョン。1 バイト目がメジャー版、2 バイト目の上位 4 ビットがマイナー版・下位 4 ビットがバグ修正版、残り 2 バイトは予約（0）。例: 04 40 00 00 = 4.4.0"
     - name: device_class
       type: uint32
       enum: device_class

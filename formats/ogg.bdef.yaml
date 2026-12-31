@@ -2,10 +2,10 @@
 # 仕様: RFC 3533 The Ogg Encapsulation Format Version 0（2003） https://www.rfc-editor.org/rfc/rfc3533 、
 #   Vorbis I Specification（Xiph.Org）の識別・コメントヘッダ、RFC 7845 Ogg Encapsulation for the Opus Audio Codec（2016）、
 #   Ogg FLAC mapping 1.0（Xiph.Org）、Speex の Ogg のヘッダ、Theora Specification の識別ヘッダ
-# 構造: ページ（'OggS' + 版 + フラグ + granule position + シリアル番号 + ページ番号 + CRC + セグメント表 + 中身）の並び。
-#   中身のバイト数はセグメント表（lacing 値）の合計。ページの先頭から始まるパケットを 8 バイト先読みしてコーデックの
+# 構造: ページ（'OggS' + 版 + フラグ + granule position + シリアル番号 + ページ番号 + CRC + セグメント表 + 内容）の並び。
+#   内容のバイト数はセグメント表（lacing 値）の合計。ページの先頭から始まるパケットを 8 バイト先読みしてコーデックの
 #   ヘッダパケット（Vorbis の識別・コメント、OpusHead・OpusTags、Ogg FLAC、Speex、Theora）を見分け、分解する。
-# 対応していないもの: パケットへの分割（複数ページにまたがるパケット・1 ページの 2 つ目以降のパケット）、Vorbis の設定ヘッダ・音声パケットの中身、
+# 対応していないもの: パケットへの分割（複数ページにまたがるパケット・1 ページの 2 つ目以降のパケット）、Vorbis の設定ヘッダ・音声パケットの内容、
 #   Skeleton（fishead / fisbone）・Theora の設定ヘッダの分解
 name: OGG
 endianness: little
@@ -36,11 +36,11 @@ structs:
       type: bytes
       size: "4"
       expected: [0x4F, 0x67, 0x67, 0x53]
-      description: "ページの同期の印（'OggS'）"
+      description: "ページの同期のマーカー（'OggS'）"
     - name: version
       type: uint8
       validate: "{version == 0}"
-      description: "ストリームの構造の版（0）"
+      description: "ストリームの構造のバージョン（0）"
     - name: header_type
       type: bitfield
       size: "1"
@@ -101,7 +101,7 @@ structs:
     - name: body_size
       type: virtual
       value: "{sum(segment_table)}"
-      description: "中身のバイト数（lacing 値の合計）"
+      description: "内容のバイト数（lacing 値の合計）"
     - name: packet_magic
       type: latin1
       size: "8"
@@ -125,7 +125,7 @@ structs:
         "'Speex'": speex_header
         "'theora'": theora_header
       default: raw_data
-      description: "ページの中身（ヘッダパケットを分解する。それ以外はパケットの断片を含むバイト列）"
+      description: "ページの内容（ヘッダパケットを分解する。それ以外はパケットの断片を含むバイト列）"
 
   # ===== Vorbis =====
   vorbis_header_packet:
@@ -136,7 +136,7 @@ structs:
     - name: codec_id
       type: ascii
       size: "6"
-      description: "Vorbis のヘッダの印（'vorbis'）"
+      description: "Vorbis のヘッダのマーカー（'vorbis'）"
     - name: vorbis_id_header
       type: struct
       struct: vorbis_identification
@@ -151,12 +151,12 @@ structs:
       type: bytes
       size: remaining
       if: "{remaining > 0}"
-      description: "このページの残り（コメントヘッダの枠の印、後続のパケットの中身）"
+      description: "このページの残り（コメントヘッダの枠のマーカー、後続のパケットの内容）"
 
   vorbis_identification:
     - name: vorbis_version
       type: uint32
-      description: "Vorbis の版（0）"
+      description: "Vorbis のバージョン（0）"
     - name: channels
       type: uint8
       description: "チャンネル数"
@@ -185,7 +185,7 @@ structs:
       description: "長いブロックのサンプル数の 2 のべき指数（blocksize_0 以上）"
     - name: framing_flag
       type: uint8
-      description: "枠の印（1）"
+      description: "枠のマーカー（1）"
 
   vorbis_comment:
     - name: vendor_length
@@ -218,10 +218,10 @@ structs:
     - name: magic
       type: ascii
       size: "8"
-      description: "Opus の識別ヘッダの印（'OpusHead'）"
+      description: "Opus の識別ヘッダのマーカー（'OpusHead'）"
     - name: version
       type: uint8
-      description: "版（1。上位 4 ビットが同じなら互換）"
+      description: "バージョン（1。上位 4 ビットが同じなら互換）"
     - name: channel_count
       type: uint8
       description: "出力のチャンネル数"
@@ -247,7 +247,7 @@ structs:
     - name: magic
       type: ascii
       size: "8"
-      description: "Opus のコメントヘッダの印（'OpusTags'）"
+      description: "Opus のコメントヘッダのマーカー（'OpusTags'）"
     - name: comment
       type: struct
       struct: vorbis_comment
@@ -268,7 +268,7 @@ structs:
       - name: signature
         type: ascii
         size: "4"
-        description: "Ogg FLAC の印（'FLAC'）"
+        description: "Ogg FLAC のマーカー（'FLAC'）"
       - name: major_version
         type: uint8
         description: "マッピングのメジャーバージョン（1）"
@@ -281,7 +281,7 @@ structs:
       - name: flac_signature
         type: ascii
         size: "4"
-        description: "ネイティブの FLAC の印（'fLaC'）"
+        description: "ネイティブの FLAC のマーカー（'fLaC'）"
       - name: streaminfo_header
         type: bitfield
         size: "4"
@@ -295,11 +295,11 @@ structs:
             description: "ブロックの種類（0 = STREAMINFO）"
           - name: length
             bits: "23:0"
-            description: "中身のバイト数（34）"
+            description: "内容のバイト数（34）"
       - name: streaminfo
         type: bytes
         size: "{length}"
-        description: "STREAMINFO の中身（formats/flac.bdef.yaml と同じ形。ブロックサイズ・サンプリング周波数など）"
+        description: "STREAMINFO の内容（formats/flac.bdef.yaml と同じ形。ブロックサイズ・サンプリング周波数など）"
       - name: rest
         type: bytes
         size: remaining
@@ -315,10 +315,10 @@ structs:
     - name: speex_version
       type: ascii
       size: "20"
-      description: "エンコーダの版の文字列"
+      description: "エンコーダのバージョンの文字列"
     - name: speex_version_id
       type: int32
-      description: "版の番号（1）"
+      description: "バージョンの番号（1）"
     - name: header_size
       type: int32
       description: "このヘッダのバイト数（80）"
@@ -330,7 +330,7 @@ structs:
       description: "モード（0 = 狭帯域、1 = 広帯域、2 = 超広帯域）"
     - name: mode_bitstream_version
       type: int32
-      description: "ビットストリームの版"
+      description: "ビットストリームのバージョン"
     - name: nb_channels
       type: int32
       description: "チャンネル数"
@@ -365,19 +365,19 @@ structs:
       - name: theora_id
         type: ascii
         size: "6"
-        description: "Theora のヘッダの印（'theora'）"
+        description: "Theora のヘッダのマーカー（'theora'）"
       - name: version_major
         type: uint8
         if: "{header_type == 0x80}"
-        description: "版（3）"
+        description: "バージョン（3）"
       - name: version_minor
         type: uint8
         if: "{header_type == 0x80}"
-        description: "版（2）"
+        description: "バージョン（2）"
       - name: version_revision
         type: uint8
         if: "{header_type == 0x80}"
-        description: "版（1 など）"
+        description: "バージョン（1 など）"
       - name: frame_width_mbs
         type: uint16
         if: "{header_type == 0x80}"
@@ -395,4 +395,4 @@ structs:
     - name: data
       type: bytes
       size: remaining
-      description: "分解しないデータ（パケットの中身の断片）"
+      description: "分解しないデータ（パケットの内容の断片）"

@@ -4,7 +4,7 @@
 # 構造: バイトオーダー（II / MM）+ マジック（42 = TIFF、43 = BigTIFF）+ 最初の IFD へのオフセット。
 #   IFD（タグのエントリの並び）は次の IFD へのオフセットで連なる（複数ページ）ので、0 になるまで再帰的に読む。
 #   値が 4 バイト（BigTIFF は 8 バイト）に収まるエントリは値そのものを持ち、SHORT / LONG / Compression は virtual で取り出す。
-# 対応していないもの: 画像データ（ストリップ / タイル）の展開、SubIFDs・Exif IFD・GPS IFD の中身、
+# 対応していないもの: 画像データ（ストリップ / タイル）の展開、SubIFDs・Exif IFD・GPS IFD の内容、
 #   RATIONAL 以外の外部値（配列・文字列）の読み取り、BigTIFF の外部の RATIONAL 値、DNG などの拡張タグの網羅
 name: TIFF
 root: tiff

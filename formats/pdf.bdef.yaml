@@ -1,10 +1,10 @@
 # PDF（Portable Document Format）
 # 仕様: ISO 32000-2:2020（PDF 2.0。2024 年の追補を含む）の 7.5 ファイルの構造。qpdf 12・img2pdf が出力した PDF で照合した
 # 構造: ヘッダ（'%PDF-1.x' / '%PDF-2.0' の行 + バイナリであることを示すコメント行）→ 改訂（間接オブジェクト 'n g obj' 〜 'endobj' の並び →
-#   [相互参照表 'xref'] → [トレーラ 'trailer' + 辞書] → 'startxref' + 相互参照の位置 + '%%EOF'）の並び。増分更新のたびに改訂が後ろに足される。
+#   [相互参照表 'xref'] → [トレーラ 'trailer' + 辞書] → 'startxref' + 相互参照の位置 + '%%EOF'）の並び。増分更新のたびに改訂が後ろに追加される。
 #   PDF はテキストの構文なので、キーワード（obj・stream・endstream・endobj・xref・trailer・startxref・%%EOF）を前から探して区切る
 # 対応していないもの: 辞書・配列などの値の構文の分解（テキストとして表示）、FlateDecode 以外のフィルタ（LZW・DCT・JBIG2 など。バイト列）と
-#   予測子（PNG の予測子を使う相互参照ストリームの行の復元）、相互参照ストリームとオブジェクトストリームの中身の分解、暗号化された PDF のストリーム（展開しない）、
+#   予測子（PNG の予測子を使う相互参照ストリームの行の復元）、相互参照ストリームとオブジェクトストリームの内容の分解、暗号化された PDF のストリーム（展開しない）、
 #   文字列やストリームの中に現れたキーワード（区切りを誤る）、ヘッダの前のゴミ・末尾の '%%EOF' の後ろの改訂以外のデータ、FDF・リニアライズのヒント表
 name: PDF
 endianness: big
@@ -29,7 +29,7 @@ structs:
     - name: version
       type: virtual
       value: "{trim(substr(header, 5, 3))}"
-      description: "PDF の版"
+      description: "PDF のバージョン"
     - name: binary_comment
       type: bytes
       size: "{until_marker(0x0A) + 1}"
@@ -39,7 +39,7 @@ structs:
       type: struct
       struct: revision
       repeat_while: "{until_marker(0x73, 0x74, 0x61, 0x72, 0x74, 0x78, 0x72, 0x65, 0x66) < remaining}"
-      description: "改訂の並び（最初の版と増分更新。それぞれ startxref と %%EOF で終わる）"
+      description: "改訂の並び（最初のバージョンと増分更新。それぞれ startxref と %%EOF で終わる）"
     - name: trailing_data
       type: bytes
       size: remaining
@@ -173,7 +173,7 @@ structs:
       size: "{until_marker(0x65, 0x6E, 0x64, 0x73, 0x74, 0x72, 0x65, 0x61, 0x6D)}"
       struct: stream_content
       if: "{is_flate == 1}"
-      description: "FlateDecode のストリームを展開した中身"
+      description: "FlateDecode のストリームを展開した内容"
     - name: end_keyword
       type: ascii
       size: "9"
@@ -183,7 +183,7 @@ structs:
     - name: content
       type: latin1
       size: remaining
-      description: "展開した中身（ページの描画命令・フォントのデータなど。バイナリのものも文字として表示する）"
+      description: "展開した内容（ページの描画命令・フォントのデータなど。バイナリのものも文字として表示する）"
 
   xref_table:
     - name: keyword
@@ -310,4 +310,4 @@ structs:
       type: ascii
       size: "5"
       validate: "{eof_marker == '%%EOF'}"
-      description: "ファイルの終わりの印（'%%EOF'）"
+      description: "ファイルの終わりのマーカー（'%%EOF'）"

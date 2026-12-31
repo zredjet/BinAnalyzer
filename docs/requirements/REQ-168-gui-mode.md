@@ -118,7 +118,7 @@ BinAnalyzer の対話的 UI は TUI（Terminal.Gui）と Web（Blazor WebAssembl
 
 **ホスト（手動スモーク、macOS + Windows）**
 20. [x] `dotnet run --project src/BinAnalyzer.Web` でブラウザ上に新 GUI が表示され、PNG を開いて全ビューが連動すること
-21. [x] `binanalyzer testdata/real/test.png -f formats/png.bdef.yaml -o gui` でデスクトップ窓が開き、閉じると終了コード 0 で戻ること
+21. [x] `binanalyzer testdata/real/test.png -f formats/png.bdef.yaml -o gui` でデスクトップウィンドウが開き、閉じると終了コード 0 で戻ること
 22. [x] `dotnet publish src/BinAnalyzer.Cli -r <rid> -c Release` が成功すること
 23. [x] 既存テストが全て通過すること（`dotnet test` 全通過）
 
@@ -243,7 +243,7 @@ Presentation → Core
 
 手動スモーク（2026-09-18, macOS 15 / .NET 10.0.302）:
 - 20: `dotnet run --project src/BinAnalyzer.Web` → ブラウザで PNG を開き、ヘックス色分け・ゴースト注釈・ツリー・インスペクター・構造マップ・ステータスが連動。`**.width` 検索で選択、定義タブで `- name: width` 行を強調、2 ファイル目を開いて差分 1 件（`chunks[0].data.width 2→1`）、行クリックで選択。
-- 21: `-o gui` でデスクトップ窓が開き Blazor が描画される（`BINANALYZER_GUI_DEBUG=1` で index.html / gui.css / gui.js / blazor.webview.js / blazor.modules.json の配信と Photino の RenderBatch を確認）。窓を閉じたときの終了コード 0 は自動化環境から窓を閉じられなかったため未確認（`GuiApp.Run` は `app.Run()` 後に 0 を返す実装）。
+- 21: `-o gui` でデスクトップウィンドウが開き Blazor が描画される（`BINANALYZER_GUI_DEBUG=1` で index.html / gui.css / gui.js / blazor.webview.js / blazor.modules.json の配信と Photino の RenderBatch を確認）。ウィンドウを閉じたときの終了コード 0 は自動化環境からウィンドウを閉じられなかったため未確認（`GuiApp.Run` は `app.Run()` 後に 0 を返す実装）。
 - 22: `dotnet publish src/BinAnalyzer.Cli -c Release -r osx-arm64 --self-contained false -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true` 成功。単一ファイル 17 MB（フレームワーク依存）。物理 `wwwroot` なしで `-o tree` が動作。
 - Windows での STA / WebView2 スモークは未実施（環境なし）。
 

@@ -2,14 +2,14 @@
 # 仕様: Microsoft "PE Format"（Microsoft Learn、2024-07 更新） https://learn.microsoft.com/en-us/windows/win32/debug/pe-format 、
 #   .NET の CLI ヘッダとメタデータのルートは ECMA-335 第 6 版（2012）II.24–25 https://ecma-international.org/publications-and-standards/standards/ecma-335/
 # 構造: MS-DOS ヘッダ（'MZ'）→ DOS スタブ → e_lfanew の位置の 'PE\0\0' → COFF ヘッダ → オプションヘッダ（PE32 / PE32+ を magic で switch）
-#   → セクション表 → セクションの中身。データディレクトリは RVA（読み込み後のアドレス）で位置を持つため、
-#   各セクションヘッダで「RVA がこのセクションに入っているか」を確かめ、入っていれば RVA − VirtualAddress + PointerToRawData へ seek して読む。
+#   → セクション表 → セクションの内容。データディレクトリは RVA（読み込み後のアドレス）で位置を持つため、
+#   各セクションヘッダで「RVA がこのセクションに入っているか」を確認し、入っていれば RVA − VirtualAddress + PointerToRawData へ seek して読む。
 #   エクスポート・インポート・デバッグ（CodeView の PDB パス）・ベース再配置・CLR ヘッダ（.NET のメタデータのルート）を分解する。
 #   証明書の表だけはファイル上の位置で持つので、ルートから seek して読む。
 # 対応していないもの: オブジェクトファイル（'MZ' の無い COFF）、リソースの木構造・例外・TLS・ロード構成・遅延読み込み・バインドのディレクトリ、
 #   ほかのセクションにまたがるインポート名・エクスポート名（ディレクトリと同じセクションにある前提で引く）、
-#   Rich ヘッダ（DOS スタブの中の XOR された情報）、チェックサムの検証（PE 独自のアルゴリズム）、証明書（PKCS#7）の中身、
-#   .NET のメタデータの表（#~ ストリーム）の中身、COFF のシンボル表と長いセクション名（'/数字'）
+#   Rich ヘッダ（DOS スタブの中の XOR された情報）、チェックサムの検証（PE 独自のアルゴリズム）、証明書（PKCS#7）の内容、
+#   .NET のメタデータの表（#~ ストリーム）の内容、COFF のシンボル表と長いセクション名（'/数字'）
 name: PE
 endianness: little
 root: pe
@@ -292,7 +292,7 @@ enums:
   base_relocation_type:
     - value: 0
       label: IMAGE_REL_BASED_ABSOLUTE
-      description: "何もしない（ブロックを 4 バイトにそろえる詰め物）"
+      description: "何もしない（ブロックを 4 バイトにそろえるパディング）"
     - value: 1
       label: IMAGE_REL_BASED_HIGH
       description: "差分の上位 16 ビットを加える"
@@ -324,10 +324,10 @@ enums:
   certificate_revision:
     - value: 0x0100
       label: WIN_CERT_REVISION_1_0
-      description: "旧版"
+      description: "旧バージョン"
     - value: 0x0200
       label: WIN_CERT_REVISION_2_0
-      description: "現行の版"
+      description: "現行のバージョン"
 
   certificate_type:
     - value: 0x0001
@@ -863,7 +863,7 @@ structs:
       description: "セクション名（NUL で詰めた 8 バイト。例: .text・.rdata・.data・.rsrc・.reloc）"
     - name: virtual_size
       type: uint32
-      description: "メモリ上のバイト数（size_of_raw_data より大きい分は 0 で埋める）"
+      description: "メモリ上のバイト数（size_of_raw_data より大きい部分は 0 で埋める）"
     - name: virtual_address
       type: uint32
       description: "メモリ上の先頭の RVA"
@@ -872,7 +872,7 @@ structs:
       description: "ファイル上のバイト数（file_alignment の倍数）"
     - name: pointer_to_raw_data
       type: uint32
-      description: "ファイル上の中身の位置（未初期化データだけのセクションは 0）"
+      description: "ファイル上の内容の位置（未初期化データだけのセクションは 0）"
     - name: pointer_to_relocations
       type: uint32
       description: "COFF の再配置の位置（イメージでは 0）"
@@ -1155,7 +1155,7 @@ structs:
     - name: guid
       type: bytes
       size: "16"
-      description: "PDB の GUID（PDB と実行ファイルの対応を確かめる）"
+      description: "PDB の GUID（PDB と実行ファイルの対応を確認する）"
     - name: age
       type: uint32
       description: "PDB の世代（更新のたびに増える）"
@@ -1174,7 +1174,7 @@ structs:
   base_relocation_block:
     - name: page_rva
       type: uint32
-      description: "このブロックの再配置を当てるページの RVA"
+      description: "このブロックの再配置を適用するページの RVA"
     - name: block_size
       type: uint32
       description: "ブロックのバイト数（この 8 バイトを含む）"
@@ -1213,7 +1213,7 @@ structs:
     - name: revision
       type: uint16
       enum: certificate_revision
-      description: "WIN_CERTIFICATE の版"
+      description: "WIN_CERTIFICATE のバージョン"
     - name: certificate_type
       type: uint16
       enum: certificate_type
@@ -1227,7 +1227,7 @@ structs:
       size: "{(8 - length % 8) % 8}"
       if: "{remaining > 0}"
       padding: true
-      description: "次のエントリを 8 バイト境界にそろえる詰め物（0）"
+      description: "次のエントリを 8 バイト境界にそろえるパディング（0）"
 
   # --- .NET ---
   cor20_header:
@@ -1307,11 +1307,11 @@ structs:
       description: "予約（0）"
     - name: version_length
       type: uint32
-      description: "版の文字列のバイト数（NUL と 4 バイト境界までの詰め物を含む）"
+      description: "バージョンの文字列のバイト数（NUL と 4 バイト境界までのパディングを含む）"
     - name: version
       type: utf8
       size: "{version_length}"
-      description: "対象のランタイムの版（例: 'v4.0.30319'。NUL で詰める）"
+      description: "対象のランタイムのバージョン（例: 'v4.0.30319'。NUL で詰める）"
     - name: flags
       type: uint16
       description: "予約（0）"
@@ -1343,7 +1343,7 @@ structs:
       type: bytes
       size: "{4 - name_length % 4}"
       padding: true
-      description: "名前の NUL と 4 バイト境界までの詰め物"
+      description: "名前の NUL と 4 バイト境界までのパディング"
 
   raw_data:
     - name: data

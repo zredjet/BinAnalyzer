@@ -44,7 +44,7 @@ REQ-026 でインポート機能の基盤（DSLパーサーでのマージ処理
 
 - **圧縮方式 enum** — 同名の `compression_method` が ZIP / gzip / PNG にあるが値の集合が異なる（ZIP: 0/8/9/12/14/93/95、gzip: 8 のみ、PNG: 0=deflate）。BMP・TIFF も各自のコード体系を持つ。値が違う以上 1 つの enum にまとめられず、同名のまま import すると名前衝突エラーになる。対象外とする。
 - **チェックサム / ハッシュ enum** — `formats/` にハッシュやチェックサム種別を表す enum は 1 つも存在せず、重複がない。対象外とする。
-- **Unix epoch タイムスタンプ** — gzip `mtime` と Mach-O `timestamp` は単なる `uint32` で、struct 化しないと import で共有できない。tar は 8 進 ASCII、MP4 は 1904 年基準で形式が異なる。単一フィールドを struct に包む変更は木構造（パス）を変え、受入条件 3「同じデコード結果」と両立しないため対象外とする。
+- **Unix epoch タイムスタンプ** — gzip `mtime` と Mach-O `timestamp` は単なる `uint32` で、struct 化しないと import で共有できない。tar は 8 進 ASCII、MP4 は 1904 年基準で形式が異なる。単一フィールドを struct で囲む変更は木構造（パス）を変え、受入条件 3「同じデコード結果」と両立しないため対象外とする。
 
 ### 残件
 

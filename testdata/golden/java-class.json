@@ -30,7 +30,7 @@
       "type": "uint16",
       "offset": 6,
       "size": 2,
-      "description": "\u30E1\u30B8\u30E3\u30FC\u30D0\u30FC\u30B8\u30E7\u30F3\uFF08Java SE \u306E\u7248 \u002B 44\uFF09",
+      "description": "\u30E1\u30B8\u30E3\u30FC\u30D0\u30FC\u30B8\u30E7\u30F3\uFF08Java SE \u306E\u30D0\u30FC\u30B8\u30E7\u30F3 \u002B 44\uFF09",
       "name": "major_version",
       "value": 61,
       "hex": "0x3D",

@@ -24,7 +24,7 @@
     /// <summary>この行数以下なら仮想化せず全行を描画する（小さいツリー・テスト）。</summary>
     public const int PlainRowLimit = 512;
     public const int RowHeight = 28;
-    /// <summary>1 ノードの子をいちどに並べる上限。超えた分は「さらに表示」で <see cref="PageSize"/> ずつ増やす。</summary>
+    /// <summary>1 ノードの子をいちどに並べる上限。超えた部分は「さらに表示」で <see cref="PageSize"/> ずつ増やす。</summary>
     public const int PageSize = 500;
 
     [Parameter, EditorRequired] public GuiDocument Document { get; set; } = null!;

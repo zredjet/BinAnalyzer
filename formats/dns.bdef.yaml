@@ -4,7 +4,7 @@
 # 構造: ヘッダ（12 バイト）→ 質問（名前 + 種類 + クラス）× QDCOUNT → 回答・権威・追加のリソースレコード（名前 + 種類 + クラス + TTL + 長さ + データ）× 各個数。
 #   名前はラベル（長さ 1 バイト + 文字）の並びで、長さの上位 2 ビットが 11 なら圧縮ポインタ（メッセージの先頭からの位置 14 ビット）で終わる
 # 対応していないもの: TCP の 2 バイトの長さの前置き（ファイルの先頭がメッセージであること。pcap の中の UDP の DNS は formats/pcap.bdef.yaml がこの定義をインポートして読む）、
-#   DNSSEC（RRSIG・DNSKEY・DS・NSEC・NSEC3）・SVCB / HTTPS・NAPTR・TLSA のデータの分解（バイト列）、EDNS のオプションの中身、
+#   DNSSEC（RRSIG・DNSKEY・DS・NSEC・NSEC3）・SVCB / HTTPS・NAPTR・TLSA のデータの分解（バイト列）、EDNS のオプションの内容、
 #   ラベルの中の非 ASCII・'.' のエスケープ、前方を指す圧縮ポインタのループ（入れ子の深さの上限でエラーになる）
 name: DNS
 endianness: big
@@ -178,7 +178,7 @@ enums:
       description: "TCP の接続の維持（RFC 7828）"
     - value: 12
       label: PADDING
-      description: "詰め物（RFC 7830）"
+      description: "パディング（RFC 7830）"
     - value: 15
       label: EXTENDED_DNS_ERROR
       description: "拡張エラー（RFC 8914）"
@@ -362,7 +362,7 @@ structs:
       description: "応答コードの上位 8 ビット（ヘッダの RCODE と合わせて 12 ビット）"
     - name: edns_version
       type: uint8
-      description: "EDNS の版（0）"
+      description: "EDNS のバージョン（0）"
     - name: edns_flags
       type: bitfield
       size: "2"
@@ -500,7 +500,7 @@ structs:
       description: "ゾーンのシリアル番号"
     - name: refresh
       type: uint32
-      description: "副サーバが更新を確かめる間隔（秒）"
+      description: "副サーバが更新を確認する間隔（秒）"
     - name: retry
       type: uint32
       description: "更新に失敗したときに再試行する間隔（秒）"

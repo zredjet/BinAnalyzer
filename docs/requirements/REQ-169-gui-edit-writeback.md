@@ -77,7 +77,7 @@ GUI モード（REQ-168）は閲覧専用である。モックアップ（Prism�
 - **再計算はエンジンの検証結果を流用する。** パッチ適用後に再デコードすると、影響を受けたチェックサムは `ChecksumValid=false` かつ `ChecksumExpected`（整数）/ `ChecksumExpectedHex`（ハッシュ）に正しい値が入る。`BinaryPatcher` はそれを該当フィールドのサイズ・エンディアンで書き戻し、変更範囲を広げてもう一度デコードする。チェックサムが別のチェックサムの範囲に含まれる（入れ子）場合も、変化が無くなるまで（上限 8 回）反復するだけで収束する。アルゴリズムごとの計算コードを二重に持たない。
 - **編集バッファは copy-on-write。** `GuiDocument.Data` は「現在デコード・表示しているバイト列」で、編集のたびに新しい配列に差し替える（配列を書き換えない）。読み込んだ原本は `OriginalData` に保持し、「元に戻す」はここから該当範囲を戻す。ヘックス / インスペクター / ステータスバーは従来どおり `Data` を読むだけで編集後の状態を映す。
 - **Undo / Redo は「バイト書き込みの束」で表現する。** 1 回の適用 = フィールド本体の書き込み＋再計算したチェックサムの書き込みを 1 つの `EditRecord` にまとめ、`Before` / `After` を持つ。Undo は `Before` を、Redo は `After` を書き戻して再デコードする。保存済みかどうかはスタック先頭のレコード同一性で判定する（深さだけだと「保存 → Undo → 別の編集」を見逃す）。
-- **キーボードショートカットは JS 側で捕捉して .NET に渡す。** `gui.js` が `document` の keydown で Ctrl+Z / Ctrl+Y（Ctrl+Shift+Z）/ Ctrl+S を拾い、`DotNetObjectReference` 経由で `GuiShell` に通知する。入力欄にフォーカスがある間はブラウザ標準の undo を邪魔しないよう無視する。
+- **キーボードショートカットは JS 側で捕捉して .NET に渡す。** `gui.js` が `document` の keydown で Ctrl+Z / Ctrl+Y（Ctrl+Shift+Z）/ Ctrl+S を検出し、`DotNetObjectReference` 経由で `GuiShell` に通知する。入力欄にフォーカスがある間はブラウザ標準の undo を邪魔しないよう無視する。
 
 ### モデル変更
 
@@ -114,7 +114,7 @@ GUI モード（REQ-168）は閲覧専用である。モックアップ（Prism�
 
 ### 実装中の設計変更
 
-- `IFileSource.SaveAsync` は要件案の `(OpenedFile, byte[])` に `chooseLocation` を足した。「保存」と「名前を付けて保存」を同じメソッドで扱い、保存先が無い（標準入力から開いた）場合も `GuiSession` 側で true にして選ばせる。戻り値は保存後の `OpenedFile`（名前・パス）で、キャンセルは null。
+- `IFileSource.SaveAsync` は要件案の `(OpenedFile, byte[])` に `chooseLocation` を追加した。「保存」と「名前を付けて保存」を同じメソッドで扱い、保存先が無い（標準入力から開いた）場合も `GuiSession` 側で true にして選ばせる。戻り値は保存後の `OpenedFile`（名前・パス）で、キャンセルは null。
 - 要件の「`Data` は不変」は「配列インスタンスを書き換えない」と解釈した。`Data` を現在のバイト列にしておかないと、ヘックス / インスペクター / ステータスバーなど既存の全ビューを書き換える必要があり、新しいビューが誤って原本を読む事故も起きやすい。原本は `OriginalData` に分けた。
 - チェックサム欄そのものをユーザーが書き換えた場合、`BinaryPatcher` はその値を尊重して再計算しない（`exclude_self` 付き `range:` では自分の範囲が算出対象に含まれるため、放置すると手入力が上書きされる）。
 - 適用後の結果表示（「適用しました: … チェックサム再計算: …」）は `GuiDocument.LastEdit` に持たせ、選択変更・Undo / Redo で消す。
@@ -139,8 +139,8 @@ GUI モード（REQ-168）は閲覧専用である。モックアップ（Prism�
 
 ### 気づき・今後の課題
 
-- REQ-164（`patch` コマンド）は `FieldEncoder` + `BinaryPatcher` をそのまま使えば CLI 側は引数解析だけになる。`FieldEncoder` は enum ラベル（`color_type=truecolor`）を受け付けないので、CLI で欲しければ `EnumDefinition` を渡す口を足す。
+- REQ-164（`patch` コマンド）は `FieldEncoder` + `BinaryPatcher` をそのまま使えば CLI 側は引数解析だけになる。`FieldEncoder` は enum ラベル（`color_type=truecolor`）を受け付けないので、CLI で欲しければ `EnumDefinition` を渡す引数を足す。
 - REQ-171（`TypeName`）は `DecodedNode.DslType` から導出できる。`NodeDisplayText.TypeLabel` を `DslType` 優先に変えるだけでよい。
 - `DecodedFlags` / `DecodedBitfield` は編集不可のまま（ビット単位のトグル UI は別要望）。
 - タブを閉じる際に未保存の確認ダイアログは出していない（GUI にモーダルの仕組みが無い）。`●` マークとステータスで気づけるが、REQ-174 以降で共通ダイアログを入れる際に対応する。
-- 圧縮ストリーム内の編集（REQ-175 の後続）は、`DecodedCompressed.RawDecompressed` に対して同じ `BinaryPatcher` を当てて再圧縮する形で載せられる。
+- 圧縮ストリーム内の編集（REQ-175 の後続）は、`DecodedCompressed.RawDecompressed` に対して同じ `BinaryPatcher` を適用して再圧縮する形で載せられる。

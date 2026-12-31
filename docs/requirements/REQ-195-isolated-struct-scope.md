@@ -30,7 +30,7 @@ AVI の strh の fccType を、兄弟の strf から引く（dsl-reference の�
 
 ### 追加する機能
 
-- [x] **struct の定義に、独自の変数のスコープを持たせる指定を足す**（オブジェクトの形の `scope: isolated`）。指定した struct の中のフィールドの値は、その struct のスコープに束縛され、親のスコープに書かれない。外側の変数は今までどおり読める
+- [x] **struct の定義に、独自の変数のスコープを持たせる指定を追加する**（オブジェクトの形の `scope: isolated`）。指定した struct の中のフィールドの値は、その struct のスコープに束縛され、親のスコープに書かれない。外側の変数は今までどおり読める
 - [x] **指定した struct の値は、繰り返しの要素の値の昇格でも親に届かない。** 昇格は指定した struct の中へ再帰しない（外からはメンバーアクセス `{child.field}` で引く）
 - [x] 検証・JSON Schema・DSL の DTO で新しいキーを扱う
 
@@ -41,7 +41,7 @@ AVI の strh の fccType を、兄弟の strf から引く（dsl-reference の�
 ### 変更しないもの（スコープ外）
 
 - エンディアンの形の struct・size 付きの struct の昇格の動作（既存の定義が、昇格で中の値を引いている可能性がある）
-- 同梱定義の書き直し（回避策を新しい指定に置き換えるのは実装後の別の PR で。ゴールデンが変わらないことを確かめる）
+- 同梱定義の書き直し（回避策を新しい指定に置き換えるのは実装後の別の PR で。ゴールデンが変わらないことを確認する）
 
 ## 受入条件
 
@@ -77,7 +77,7 @@ AVI の strh の fccType を、兄弟の strf から引く（dsl-reference の�
 ### 設計方針
 
 - スコープは `PushVariableScope`（テンプレートの引数と同じ、変数だけのオーバーレイ）で作る
-- 昇格で入らないようにするため、デコード結果の `DecodedStruct` に `IsolatedScope` の印を持たせる（`PromoteDecodedValues` は定義を持たないので、ノードの側で分かるようにした）
+- 昇格で入らないようにするため、デコード結果の `DecodedStruct` に `IsolatedScope` のフラグを持たせる（`PromoteDecodedValues` は定義を持たないので、ノードの側で分かるようにした）
 
 ### 代替案
 
@@ -86,7 +86,7 @@ AVI の strh の fccType を、兄弟の strf から引く（dsl-reference の�
 
 ### 懸念事項
 
-- 名前は `scope: isolated` にした。値を取るキーにして、`mode: bitstream` と同じく今後ほかのスコープの種類を足せるようにした
+- 名前は `scope: isolated` にした。値を取るキーにして、`mode: bitstream` と同じく今後ほかのスコープの種類を追加できるようにした
 
 ---
 

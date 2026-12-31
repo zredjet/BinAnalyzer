@@ -5,7 +5,7 @@
 #   VINT の長さは先頭バイトの上位にある 0 の数 + 1。サイズの値ビットがすべて 1 のときは「サイズ不定」（ライブ配信の Segment / Cluster）で、
 #   スコープの残りすべてをデータとして扱う。データの型は ID で switch する: 子要素を持つ要素（master）/ 符号なし整数 / 符号付き整数 /
 #   浮動小数点数 / 文字列（ASCII・UTF-8）/ 日付 / SimpleBlock・Block / バイナリ。
-# 対応していないもの: 表に無い ID の要素（バイナリとして表示）、フレームの中身とレーシング（Xiph / EBML / 固定長）の分割、
+# 対応していないもの: 表に無い ID の要素（バイナリとして表示）、フレームの内容とレーシング（Xiph / EBML / 固定長）の分割、
 #   CRC-32 要素の検証（親の要素の残りの子に対する値）、コンテンツの圧縮・暗号化（ContentEncoding）の解除、
 #   サイズ不定の Cluster が並ぶライブ配信のファイルで、後続の Cluster を兄弟として読むこと（サイズ不定の要素はスコープの残りをすべて子とする）
 name: Matroska
@@ -473,13 +473,13 @@ structs:
     - name: value
       type: ascii
       size: remaining
-      description: "ASCII の文字列（末尾の NUL は詰め物）"
+      description: "ASCII の文字列（末尾の NUL はパディング）"
 
   ebml_utf8:
     - name: value
       type: utf8
       size: remaining
-      description: "UTF-8 の文字列（末尾の NUL は詰め物）"
+      description: "UTF-8 の文字列（末尾の NUL はパディング）"
 
   ebml_date:
     - name: value
@@ -547,7 +547,7 @@ structs:
     - name: frame_data
       type: bytes
       size: remaining
-      description: "フレームのデータ（レーシングがあれば複数のフレームの大きさと中身）"
+      description: "フレームのデータ（レーシングがあれば複数のフレームの大きさと内容）"
 
   crc32_element:
     - name: value

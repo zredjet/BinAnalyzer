@@ -11,7 +11,7 @@ public class ImportResolverTests
     private readonly YamlFormatLoader _loader = new();
     private static readonly string FormatsDir = Path.Combine(AppContext.BaseDirectory, "formats");
 
-    /// <summary>識別子→YAML の辞書で答える、ファイルシステム非依存のリゾルバ。</summary>
+    /// <summary>識別子→YAML の辞書で応答する、ファイルシステム非依存のリゾルバ。</summary>
     private sealed class InMemoryImportResolver : IImportResolver
     {
         private readonly Dictionary<string, string> _files = new(StringComparer.Ordinal);

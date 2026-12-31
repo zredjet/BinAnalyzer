@@ -168,7 +168,7 @@ public class SizedRepeatScopeTests
     [Fact]
     public void NestedSizedRepeats_CarryValuesOutwardLevelByLevel()
     {
-        // 要素の配列の中身は昇格しない（PromoteDecodedValues は配列を走査しない）ので、
+        // 要素の配列の内容は昇格しない（PromoteDecodedValues は配列を走査しない）ので、
         // 内側の繰り返しの値は、外側の繰り返しのスコープを経て main に届く
         const string yaml = """
             name: t

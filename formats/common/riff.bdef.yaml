@@ -2,8 +2,8 @@
 # 仕様: Microsoft / IBM "Multimedia Programming Interface and Data Specifications 1.0"（1991）の RIFF・INFO リスト、
 #   Microsoft Learn の WAVEFORMATEX / WAVEFORMATEXTENSIBLE https://learn.microsoft.com/en-us/windows/win32/api/mmreg/ns-mmreg-waveformatex 、
 #   mmreg.h の WAVE_FORMAT_* の登録値
-# 構造: インポートして使う struct の集まり（ルートはダミー）。wave_format は WAV の fmt チャンクと AVI の音声の strf の中身、
-#   info_chunk_data は LIST 'INFO' の中身、raw_data は分解しないチャンクの中身
+# 構造: インポートして使う struct の集まり（ルートはダミー）。wave_format は WAV の fmt チャンクと AVI の音声の strf の内容、
+#   info_chunk_data は LIST 'INFO' の内容、raw_data は分解しないチャンクの内容
 # 対応していないもの: 各コーデック固有の拡張データ（ADPCM の係数・MPEG の追加情報など。バイト列として表示）、
 #   mmreg.h の主要な値以外の WAVE_FORMAT_*（番号のみ表示）
 name: RIFF_Common
@@ -185,4 +185,4 @@ structs:
       size: "{chunk_size % 2}"
       if: "{chunk_size % 2 != 0 ? remaining > 0 : 0}"
       padding: true
-      description: "項目を 2 バイト境界にそろえる詰め物（chunk_size が奇数のとき）"
+      description: "項目を 2 バイト境界にそろえるパディング（chunk_size が奇数のとき）"

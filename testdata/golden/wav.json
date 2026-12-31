@@ -70,7 +70,7 @@
               "type": "uint32",
               "offset": 16,
               "size": 4,
-              "description": "\u4E2D\u8EAB\u306E\u30D0\u30A4\u30C8\u6570\uFF08\u8A70\u3081\u7269\u3092\u542B\u307E\u306A\u3044\u3002RF64 / BW64 \u306E data \u3067\u306F 0xFFFFFFFF\uFF09",
+              "description": "\u5185\u5BB9\u306E\u30D0\u30A4\u30C8\u6570\uFF08\u30D1\u30C7\u30A3\u30F3\u30B0\u3092\u542B\u307E\u306A\u3044\u3002RF64 / BW64 \u306E data \u3067\u306F 0xFFFFFFFF\uFF09",
               "name": "chunk_size",
               "value": 16,
               "hex": "0x10"
@@ -80,7 +80,7 @@
               "type": "virtual",
               "offset": 20,
               "size": 0,
-              "description": "\u4E2D\u8EAB\u306E\u672C\u5F53\u306E\u30D0\u30A4\u30C8\u6570\uFF080xFFFFFFFF \u306E data \u306F ds64 \u306E data_size\uFF09",
+              "description": "\u5185\u5BB9\u306E\u672C\u5F53\u306E\u30D0\u30A4\u30C8\u6570\uFF080xFFFFFFFF \u306E data \u306F ds64 \u306E data_size\uFF09",
               "name": "body_size",
               "value": 16
             },
@@ -181,7 +181,7 @@
               "type": "uint32",
               "offset": 40,
               "size": 4,
-              "description": "\u4E2D\u8EAB\u306E\u30D0\u30A4\u30C8\u6570\uFF08\u8A70\u3081\u7269\u3092\u542B\u307E\u306A\u3044\u3002RF64 / BW64 \u306E data \u3067\u306F 0xFFFFFFFF\uFF09",
+              "description": "\u5185\u5BB9\u306E\u30D0\u30A4\u30C8\u6570\uFF08\u30D1\u30C7\u30A3\u30F3\u30B0\u3092\u542B\u307E\u306A\u3044\u3002RF64 / BW64 \u306E data \u3067\u306F 0xFFFFFFFF\uFF09",
               "name": "chunk_size",
               "value": 4,
               "hex": "0x4"
@@ -191,7 +191,7 @@
               "type": "virtual",
               "offset": 44,
               "size": 0,
-              "description": "\u4E2D\u8EAB\u306E\u672C\u5F53\u306E\u30D0\u30A4\u30C8\u6570\uFF080xFFFFFFFF \u306E data \u306F ds64 \u306E data_size\uFF09",
+              "description": "\u5185\u5BB9\u306E\u672C\u5F53\u306E\u30D0\u30A4\u30C8\u6570\uFF080xFFFFFFFF \u306E data \u306F ds64 \u306E data_size\uFF09",
               "name": "body_size",
               "value": 4
             },

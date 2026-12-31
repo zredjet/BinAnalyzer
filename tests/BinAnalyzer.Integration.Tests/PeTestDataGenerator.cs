@@ -249,13 +249,13 @@ public static class PeTestDataGenerator
         BinaryPrimitives.WriteUInt32LittleEndian(dd[24..], 0x1320 - 0x1000 + 0x200);   // ファイル上の位置
         codeView.CopyTo(R(0x1320));
 
-        // .reloc: ページ 0x1000 に DIR64 1 個 + 詰め物
+        // .reloc: ページ 0x1000 に DIR64 1 個 + パディング
         BinaryPrimitives.WriteUInt32LittleEndian(s[0x600..], 0x1000);
         BinaryPrimitives.WriteUInt32LittleEndian(s[0x604..], 12);
         BinaryPrimitives.WriteUInt16LittleEndian(s[0x608..], (10 << 12) | 0x010);
         BinaryPrimitives.WriteUInt16LittleEndian(s[0x60A..], 0);
 
-        // 証明書: 13 バイト + 8 バイト境界までの詰め物
+        // 証明書: 13 バイト + 8 バイト境界までのパディング
         BinaryPrimitives.WriteUInt32LittleEndian(s[0x800..], 13);
         BinaryPrimitives.WriteUInt16LittleEndian(s[0x804..], 0x0200);
         BinaryPrimitives.WriteUInt16LittleEndian(s[0x806..], 0x0002);

@@ -73,7 +73,7 @@
                   "type": "uint32",
                   "offset": 12,
                   "size": 4,
-                  "description": "\u4E3B\u306A\u30D6\u30E9\u30F3\u30C9\u306E\u7248",
+                  "description": "\u4E3B\u306A\u30D6\u30E9\u30F3\u30C9\u306E\u30D0\u30FC\u30B8\u30E7\u30F3",
                   "name": "minor_version",
                   "value": 512,
                   "hex": "0x200"
@@ -235,7 +235,7 @@
                               "type": "uint8",
                               "offset": 40,
                               "size": 1,
-                              "description": "box \u306E\u7248\uFF080 = 32 \u30D3\u30C3\u30C8\u306E\u6642\u523B\u30011 = 64 \u30D3\u30C3\u30C8\u306E\u6642\u523B\uFF09",
+                              "description": "box \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\uFF080 = 32 \u30D3\u30C3\u30C8\u306E\u6642\u523B\u30011 = 64 \u30D3\u30C3\u30C8\u306E\u6642\u523B\uFF09",
                               "name": "version",
                               "value": 0,
                               "hex": "0x0"
@@ -453,7 +453,7 @@
                                           "type": "uint8",
                                           "offset": 156,
                                           "size": 1,
-                                          "description": "box \u306E\u7248\uFF080 = 32 \u30D3\u30C3\u30C8\u306E\u6642\u523B\u30011 = 64 \u30D3\u30C3\u30C8\u306E\u6642\u523B\uFF09",
+                                          "description": "box \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\uFF080 = 32 \u30D3\u30C3\u30C8\u306E\u6642\u523B\u30011 = 64 \u30D3\u30C3\u30C8\u306E\u6642\u523B\uFF09",
                                           "name": "version",
                                           "value": 0,
                                           "hex": "0x0"
@@ -744,7 +744,7 @@
                                                       "type": "uint8",
                                                       "offset": 256,
                                                       "size": 1,
-                                                      "description": "box \u306E\u7248\uFF080 = 32 \u30D3\u30C3\u30C8\u306E\u6642\u523B\u30011 = 64 \u30D3\u30C3\u30C8\u306E\u6642\u523B\uFF09",
+                                                      "description": "box \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\uFF080 = 32 \u30D3\u30C3\u30C8\u306E\u6642\u523B\u30011 = 64 \u30D3\u30C3\u30C8\u306E\u6642\u523B\uFF09",
                                                       "name": "version",
                                                       "value": 0,
                                                       "hex": "0x0"
@@ -897,7 +897,7 @@
                                                       "type": "uint8",
                                                       "offset": 288,
                                                       "size": 1,
-                                                      "description": "box \u306E\u7248\uFF080\uFF09",
+                                                      "description": "box \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\uFF080\uFF09",
                                                       "name": "version",
                                                       "value": 0,
                                                       "hex": "0x0"
@@ -1047,7 +1047,7 @@
                                                                   "type": "uint8",
                                                                   "offset": 328,
                                                                   "size": 1,
-                                                                  "description": "box \u306E\u7248\uFF080\uFF09",
+                                                                  "description": "box \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\uFF080\uFF09",
                                                                   "name": "version",
                                                                   "value": 0,
                                                                   "hex": "0x0"
@@ -1188,7 +1188,7 @@
                                                                               "type": "uint8",
                                                                               "offset": 352,
                                                                               "size": 1,
-                                                                              "description": "box \u306E\u7248\uFF080\uFF09",
+                                                                              "description": "box \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\uFF080\uFF09",
                                                                               "name": "version",
                                                                               "value": 0,
                                                                               "hex": "0x0"
@@ -1334,7 +1334,7 @@
                                                                               "type": "uint8",
                                                                               "offset": 376,
                                                                               "size": 1,
-                                                                              "description": "box \u306E\u7248\uFF080\uFF09",
+                                                                              "description": "box \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\uFF080\uFF09",
                                                                               "name": "version",
                                                                               "value": 0,
                                                                               "hex": "0x0"
@@ -1421,7 +1421,7 @@
                                                                               "type": "uint8",
                                                                               "offset": 392,
                                                                               "size": 1,
-                                                                              "description": "box \u306E\u7248\uFF080\uFF09",
+                                                                              "description": "box \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\uFF080\uFF09",
                                                                               "name": "version",
                                                                               "value": 0,
                                                                               "hex": "0x0"
@@ -1539,7 +1539,7 @@
                                                                               "type": "uint8",
                                                                               "offset": 416,
                                                                               "size": 1,
-                                                                              "description": "box \u306E\u7248\uFF080\uFF09",
+                                                                              "description": "box \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\uFF080\uFF09",
                                                                               "name": "version",
                                                                               "value": 0,
                                                                               "hex": "0x0"
@@ -1667,7 +1667,7 @@
                                                                               "type": "uint8",
                                                                               "offset": 444,
                                                                               "size": 1,
-                                                                              "description": "box \u306E\u7248\uFF080\uFF09",
+                                                                              "description": "box \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\uFF080\uFF09",
                                                                               "name": "version",
                                                                               "value": 0,
                                                                               "hex": "0x0"
@@ -1755,7 +1755,7 @@
                                                                               "type": "uint8",
                                                                               "offset": 464,
                                                                               "size": 1,
-                                                                              "description": "box \u306E\u7248\uFF080\uFF09",
+                                                                              "description": "box \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\uFF080\uFF09",
                                                                               "name": "version",
                                                                               "value": 0,
                                                                               "hex": "0x0"

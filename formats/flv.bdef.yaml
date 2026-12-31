@@ -1,12 +1,12 @@
 # FLV 動画（.flv。Flash Video）
 # 仕様: Adobe Flash Video File Format Specification Version 10.1（2010）の FLV と AMF0（Action Message Format 0、Adobe AMF0 Specification 2007）、
 #   Enhanced RTMP / FLV（Veovera Software Organization、v2、2024。HEVC・AV1・Opus などを FourCC で示す拡張）
-# 構造: 'FLV' + 版 + フラグ + ヘッダのバイト数 → [PreviousTagSize0 + タグ（種類 + 大きさ + 時刻 + ストリーム ID + 中身）]* の並び。
-#   タグの中身は種類（音声・映像・スクリプト）で switch する。スクリプト（onMetaData）は AMF0 の値を再帰的に読む。
-#   各タグの後ろの PreviousTagSize は、直前のタグの大きさ（中身 + 11）であることを検証する。
-# 対応していないもの: 音声・映像のフレームの中身、AVC / HEVC のデコーダ設定（AVCDecoderConfigurationRecord。バイト列として表示）、
+# 構造: 'FLV' + 版 + フラグ + ヘッダのバイト数 → [PreviousTagSize0 + タグ（種類 + 大きさ + 時刻 + ストリーム ID + 内容）]* の並び。
+#   タグの内容は種類（音声・映像・スクリプト）で switch する。スクリプト（onMetaData）は AMF0 の値を再帰的に読む。
+#   各タグの後ろの PreviousTagSize は、直前のタグの大きさ（内容 + 11）であることを検証する。
+# 対応していないもの: 音声・映像のフレームの内容、AVC / HEVC のデコーダ設定（AVCDecoderConfigurationRecord。バイト列として表示）、
 #   Enhanced RTMP の拡張ヘッダ（ExHeader）の後ろの分解（FourCC までは読む）、暗号化されたタグ（Filter = 1）、AMF3、
-#   AMF0 の参照（0x07）・XML 文書（0x0F）・型付きオブジェクト（0x10）の中身
+#   AMF0 の参照（0x07）・XML 文書（0x0F）・型付きオブジェクト（0x10）の内容
 name: FLV
 endianness: big
 root: flv
@@ -185,7 +185,7 @@ structs:
       description: "シグネチャ（'FLV'）"
     - name: version
       type: uint8
-      description: "FLV の版（1）"
+      description: "FLV のバージョン（1）"
     - name: flags
       type: bitfield
       size: "1"
@@ -205,12 +205,12 @@ structs:
           description: "予約（0）"
     - name: data_offset
       type: uint32
-      description: "ヘッダのバイト数（版 1 は 9。タグの並びの位置）"
+      description: "ヘッダのバイト数（バージョン 1 は 9。タグの並びの位置）"
     - name: header_extra
       type: bytes
       size: "{data_offset - 9}"
       if: "{data_offset > 9}"
-      description: "ヘッダの後ろの追加のデータ（将来の版用）"
+      description: "ヘッダの後ろの追加のデータ（将来のバージョン用）"
     - name: prev_tag_size_0
       type: uint32
       validate: "{prev_tag_size_0 == 0}"
@@ -232,7 +232,7 @@ structs:
           description: "予約（0。FMS 用）"
         - name: filter
           bits: "5"
-          description: "1 なら中身が暗号化などの前処理を受けている"
+          description: "1 なら内容が暗号化などの前処理を受けている"
         - name: tag_type
           bits: "4:0"
           enum: tag_type
@@ -240,11 +240,11 @@ structs:
     - name: data_size
       type: bitfield
       size: "3"
-      description: "中身のバイト数（24 ビット）"
+      description: "内容のバイト数（24 ビット）"
       fields:
         - name: body_size
           bits: "23:0"
-          description: "中身のバイト数（StreamID の後ろから。タグ全体は + 11）"
+          description: "内容のバイト数（StreamID の後ろから。タグ全体は + 11）"
     - name: timestamp_low
       type: bitfield
       size: "3"
@@ -273,12 +273,12 @@ structs:
         "9": video_tag_data
         "18": script_tag_data
       default: raw_data
-      description: "タグの中身（種類で振り分ける）"
+      description: "タグの内容（種類で振り分ける）"
     - name: prev_tag_size
       type: uint32
       validate: "{prev_tag_size == body_size + 11}"
       if: "{remaining >= 4}"
-      description: "このタグのバイト数（中身 + ヘッダの 11 バイト。逆向きに読むのに使う）"
+      description: "このタグのバイト数（内容 + ヘッダの 11 バイト。逆向きに読むのに使う）"
 
   audio_tag_data:
     - name: audio_header
@@ -449,7 +449,7 @@ structs:
   amf0_ecma_array:
     - name: count
       type: uint32
-      description: "要素の数（目安。実際は終わりの印まで読む）"
+      description: "要素の数（目安。実際は終わりのマーカーまで読む）"
     - name: properties
       type: struct
       struct: amf0_property
@@ -469,7 +469,7 @@ structs:
   amf0_property:
     - name: name_length
       type: uint16
-      description: "名前のバイト数（0 なら終わりの印で、後ろに object_end の型が続く）"
+      description: "名前のバイト数（0 なら終わりのマーカーで、後ろに object_end の型が続く）"
     - name: name
       type: utf8
       size: "{name_length}"

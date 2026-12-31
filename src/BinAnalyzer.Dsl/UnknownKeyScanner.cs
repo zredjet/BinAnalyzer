@@ -11,7 +11,7 @@ namespace BinAnalyzer.Dsl;
 /// <summary>
 /// フォーマット定義の YAML から、DSL が受け付けないキー（デシリアライズで読み飛ばされるキー）を集める（REQ-184）。
 /// YAML を表現モデルで読み、<see cref="YamlFormatModel"/> から DTO の型をたどって各マッピングのキーを
-/// <c>[YamlMember(Alias)]</c> の集合と比べる。DTO にプロパティを足せば自動で既知のキーになる。
+/// <c>[YamlMember(Alias)]</c> の集合と比べる。DTO にプロパティを追加すれば自動で既知のキーになる。
 /// </summary>
 public static class UnknownKeyScanner
 {

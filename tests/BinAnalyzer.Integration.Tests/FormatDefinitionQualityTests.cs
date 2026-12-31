@@ -16,7 +16,7 @@ public sealed class FormatDefinitionQualityTests
         Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "..", "formats"));
 
     /// <summary>
-    /// 見直し待ちの定義（formats/ からの相対パス）。規約を満たした定義は一覧から外すこと（外し忘れるとテストが知らせる）。
+    /// 見直し待ちの定義（formats/ からの相対パス）。規約を満たした定義は一覧から外すこと（外し忘れるとテストが検出する）。
     /// 一覧に無い定義（新しく追加する定義を含む）は規約を満たさないと失敗する。
     /// </summary>
     private static readonly HashSet<string> Pending = new(StringComparer.Ordinal)

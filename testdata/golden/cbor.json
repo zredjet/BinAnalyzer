@@ -164,7 +164,7 @@
                               "type": "virtual",
                               "offset": 5,
                               "size": 0,
-                              "description": "\u4E0D\u5B9A\u9577\u306E\u7D42\u308F\u308A\u306E\u5370\uFF08break\u30010xFF\uFF09\u304B",
+                              "description": "\u4E0D\u5B9A\u9577\u306E\u7D42\u308F\u308A\u306E\u30DE\u30FC\u30AB\u30FC\uFF08break\u30010xFF\uFF09\u304B",
                               "name": "is_break",
                               "value": 0
                             }
@@ -255,7 +255,7 @@
                               "type": "virtual",
                               "offset": 7,
                               "size": 0,
-                              "description": "\u4E0D\u5B9A\u9577\u306E\u7D42\u308F\u308A\u306E\u5370\uFF08break\u30010xFF\uFF09\u304B",
+                              "description": "\u4E0D\u5B9A\u9577\u306E\u7D42\u308F\u308A\u306E\u30DE\u30FC\u30AB\u30FC\uFF08break\u30010xFF\uFF09\u304B",
                               "name": "is_break",
                               "value": 0
                             }
@@ -272,7 +272,7 @@
               "type": "virtual",
               "offset": 7,
               "size": 0,
-              "description": "\u4E0D\u5B9A\u9577\u306E\u7D42\u308F\u308A\u306E\u5370\uFF08break\u30010xFF\uFF09\u304B",
+              "description": "\u4E0D\u5B9A\u9577\u306E\u7D42\u308F\u308A\u306E\u30DE\u30FC\u30AB\u30FC\uFF08break\u30010xFF\uFF09\u304B",
               "name": "is_break",
               "value": 0
             }

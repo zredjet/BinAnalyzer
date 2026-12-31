@@ -4,7 +4,7 @@
 #   単純形式は VP8（非可逆）または VP8L（可逆）のチャンク 1 つ、拡張形式は VP8X の後に ICCP / ANIM / ANMF / ALPH / 画像 / EXIF / XMP が続く。
 #   アニメーションのフレーム（ANMF）の中のサブチャンク（ALPH・VP8・VP8L）も同じ形で読む。
 # 対応していないもの: VP8 / VP8L のビットストリームの展開（VP8 はフレームヘッダの先頭、VP8L はヘッダの 5 バイトまで）、
-#   ALPH の圧縮データの展開、ICCP / EXIF / XMP の中身の解析
+#   ALPH の圧縮データの展開、ICCP / EXIF / XMP の内容の解析
 name: WebP
 endianness: little
 root: webp
@@ -328,13 +328,13 @@ structs:
     - name: icc_data
       type: bytes
       size: remaining
-      description: "ICC プロファイル（中身は解析しない）"
+      description: "ICC プロファイル（内容は解析しない）"
 
   exif_data:
     - name: exif_data
       type: bytes
       size: remaining
-      description: "Exif メタデータ（TIFF 構造。中身は解析しない）"
+      description: "Exif メタデータ（TIFF 構造。内容は解析しない）"
 
   xmp_data:
     - name: xmp

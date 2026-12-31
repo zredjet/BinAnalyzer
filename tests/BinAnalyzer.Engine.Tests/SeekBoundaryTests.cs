@@ -15,7 +15,7 @@ public class SeekBoundaryTests
 {
     private readonly BinaryDecoder _decoder = new();
 
-    // ELF のシンボル表と同じ形: size 付きの switch（セクションの中身）の中から、別の場所の文字列表の名前を seek で引く。
+    // ELF のシンボル表と同じ形: size 付きの switch（セクションの内容）の中から、別の場所の文字列表の名前を seek で引く。
     // データ: [0] name_offset=6 [1] count=2 [2..5] section（2 個の名前の位置: 0, 4） [6..] 文字列表 "ab\0\0cd\0"
     private const string SymbolTableYaml = """
         name: t

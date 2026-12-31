@@ -64,7 +64,7 @@
                   "type": "uint32",
                   "offset": 12,
                   "size": 4,
-                  "description": "\u4E3B\u306A\u30D6\u30E9\u30F3\u30C9\u306E\u7248",
+                  "description": "\u4E3B\u306A\u30D6\u30E9\u30F3\u30C9\u306E\u30D0\u30FC\u30B8\u30E7\u30F3",
                   "name": "minor_version",
                   "value": 0,
                   "hex": "0x0"
@@ -227,7 +227,7 @@
                               "type": "uint8",
                               "offset": 44,
                               "size": 1,
-                              "description": "box \u306E\u7248\uFF080\uFF09",
+                              "description": "box \u306E\u30D0\u30FC\u30B8\u30E7\u30F3\uFF080\uFF09",
                               "name": "version",
                               "value": 0,
                               "hex": "0x0"

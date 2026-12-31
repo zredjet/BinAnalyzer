@@ -61,7 +61,7 @@ public class FlvParsingTests
         audioHeader.Fields.Should().Contain(f => f.Name == "sound_rate" && f.Value == 2);
         audioHeader.Fields.Should().Contain(f => f.Name == "sound_size" && f.Value == 1);
         audioHeader.Fields.Should().Contain(f => f.Name == "sound_type" && f.Value == 0);
-        // 中身が 1 バイトなので AACPacketType は無い
+        // 内容が 1 バイトなので AACPacketType は無い
         ((DecodedStruct)Child(tag, "data")).Children.Should().NotContain(c => c.Name == "aac_packet_type");
     }
 
@@ -89,7 +89,7 @@ public class FlvParsingTests
         ((DecodedInteger)Child(array, "count")).Value.Should().Be(4);
 
         var properties = ((DecodedArray)Child(array, "properties")).Elements;
-        properties.Should().HaveCount(5); // 4 個 + 終わりの印
+        properties.Should().HaveCount(5); // 4 個 + 終わりのマーカー
         PropertyValue(properties[0], "duration").Should().BeOfType<DecodedFloat>().Which.Value.Should().Be(1.5);
         PropertyValue(properties[1], "width").Should().BeOfType<DecodedFloat>().Which.Value.Should().Be(64);
         PropertyValue(properties[2], "encoder").Should().BeOfType<DecodedString>().Which.Value.Should().Be("gen");
@@ -148,7 +148,7 @@ public class FlvParsingTests
     private static DecodedNode Tag(DecodedStruct root, int index) =>
         ((DecodedArray)Child(root, "tags")).Elements[index];
 
-    /// <summary>AMF0 のプロパティの名前を確かめ、値（amf0_value の中身の最後の子。文字列なら長さの後ろの本文）を返す。</summary>
+    /// <summary>AMF0 のプロパティの名前を確認し、値（amf0_value の内容の最後の子。文字列なら長さの後ろの本文）を返す。</summary>
     private static DecodedNode PropertyValue(DecodedNode property, string name)
     {
         ((DecodedString)Child(property, "name")).Value.Should().Be(name);

@@ -11,7 +11,7 @@ using Xunit;
 
 namespace BinAnalyzer.Gui.Tests;
 
-/// <summary>REQ-185: GUI でのフォーマット定義の診断（ステータスバーの件数・定義ビューの一覧・行の印）。</summary>
+/// <summary>REQ-185: GUI でのフォーマット定義の診断（ステータスバーの件数・定義ビューの一覧・行のマーク）。</summary>
 public sealed class DefinitionDiagnosticsTests : BunitContext
 {
     // 本ファイルに未知キー（10 行目の expect）、インポート先に未知キー（8 行目の sizee）
@@ -202,7 +202,7 @@ public sealed class DefinitionDiagnosticsTests : BunitContext
         cut.WaitForAssertion(() =>
         {
             var marked = cut.FindAll(".yaml .line.diag-warn");
-            marked.Should().ContainSingle("本ファイルの印は expect の行だけ（インポート先の診断は出さない）");
+            marked.Should().ContainSingle("本ファイルのマーカーは expect の行だけ（インポート先の診断は出さない）");
             marked[0].TextContent.Trim().Should().Be("expect: [0x01]");
             marked[0].GetAttribute("title").Should().StartWith("VAL123: ");
         });
